@@ -2,24 +2,93 @@ services:
   proxy:
     image: traefik:v3.6
     command:
-      - "--api.insecure=true"
       - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=proxy"
       - "--entrypoints.web.address=:80"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
     ports:
-      - 80:80
-      - 8080:8080
+      - "80:80"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file:
+    - path: ./.sample.env
+      required: true # default
+    - path: ./.env
+      required: false
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U dev -d dev_db
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
       context: ./
       target: run-backend
+    restart: unless-stopped
     develop:
       watch:
         - path: ./backend/src
           action: rebuild
+        - path: ./pom.xml
+          action: rebuild
+    networks:
+      - default
+      - proxy
     labels:
-      traefik.http.routers.backend.rule: Host(`localhost`) && PathPrefix(`/api`)
-      traefik.http.services.backend.loadbalancer.server.port: 8080
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.backend.entrypoints: web
+      traefik.http.routers.backend.priority: 1000
+      traefik.http.routers.backend.rule: PathPrefix(`/api`)
+      traefik.http.services.backend.loadbalancer.server.port: 6767
       traefik.http.middlewares.strip-api.stripprefix.prefixes: /api
       traefik.http.routers.backend.middlewares: strip-api
+
+  frontend:
+    build:
+      context: ./
+      target: run-frontend-dev
+    restart: unless-stopped
+    develop:
+      watch:
+        - path: ./frontend/src
+          action: sync
+          target: /usr/frontend/src
+        - path: ./frontend/public
+          action: sync
+          target: /usr/frontend/public
+        - path: ./frontend/package.json
+          action: rebuild
+        - path: ./frontend/vite.config.ts
+          action: rebuild
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.client.entrypoints: web
+      traefik.http.routers.client.priority: 1
+      traefik.http.routers.client.rule: PathPrefix(`/`)
+      traefik.http.services.client.loadbalancer.server.port: 5173
+
+volumes:
+  pgdata:
+
+networks:
+  proxy:
+    name: proxy
+    driver: bridge

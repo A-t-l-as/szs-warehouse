@@ -25,6 +25,7 @@ public class WarehouseApplication {
         Arrays.sort(beanNames);
         for (String beanName : beanNames) {
           System.out.println(beanName);
+          break;
         }
 
       };
