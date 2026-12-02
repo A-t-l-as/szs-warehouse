@@ -1,0 +1,21 @@
+name: Docker Compose Action
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Run docker compose
+        uses: hoverkraft-tech/compose-action@2b5b9a275511b1f6f417d2095608d6290c10aec4 # v3.2.2
+        with:
+          compose-file: "./compose.yml"
+
+      # Do not run any tests for now
+      #
+      #- name: Execute tests in the running services
+      #  run: |
+      #    docker compose exec test-app pytest
