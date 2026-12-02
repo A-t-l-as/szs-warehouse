@@ -1,3 +1,10 @@
+--
+-- chk = check;
+-- uq  = unique;
+-- operator ~ oznacza "spelnia wzorzec". Stosuje sie go w postgresie dla regexa;
+-- operator <> oznacza != czyli rozne od;
+-- 
+
 
 CREATE TABLE dostawcy (
   id_dostawcy   INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -5,7 +12,12 @@ CREATE TABLE dostawcy (
   nip           CHAR(10)       UNIQUE,
   adres         VARCHAR(200)   ,
   telefon       VARCHAR(20)    ,
-  email         VARCHAR(120)
+  email         VARCHAR(120)   ,
+
+  CONSTRAINT chk_dostawcy_nazwa_niepusta CHECK (btrim(nazwa) <> ''),
+  CONSTRAINT chk_dostawcy_nip_format     CHECK (nip ~ '^[0-9]{10}$'),
+  CONSTRAINT chk_dostawcy_email_format   CHECK (email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'),
+  CONSTRAINT chk_dostawcy_telefon_format CHECK (telefon ~ '^\+?[0-9 ()-]{7,20}$')
 );
 
 CREATE TABLE czesci_materialy (
@@ -21,7 +33,9 @@ CREATE TABLE czesci_materialy (
   cena_zakupu        NUMERIC(10,2)   NOT NULL,
   cena_sprzedazy     NUMERIC(10,2)   NOT NULL,
   id_dostawcy        INTEGER         NOT NULL REFERENCES dostawcy(id_dostawcy),
-  status             INTEGER         NOT NULL
+  status             INTEGER         NOT NULL,
+
+  CONSTRAINT chk_czesci_nr_kat_niepusty CHECK (btrim(nr_katalogowy) <> '')
 );
 
 CREATE TABLE wydania_czesci (
@@ -78,9 +92,6 @@ CREATE TABLE pozycje_inwentaryzacji (
   roznica             NUMERIC(10,2)   NOT NULL,
   wyjasnienie         VARCHAR(255)    
 );
-
-
-
 
 
 
