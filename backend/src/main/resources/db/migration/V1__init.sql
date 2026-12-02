@@ -1,5 +1,5 @@
 
-CREATE TABLE Dostawcy (
+CREATE TABLE dostawcy (
   id_dostawcy   INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nazwa         VARCHAR(150)   NOT NULL,
   nip           CHAR(10)       UNIQUE,
@@ -8,7 +8,7 @@ CREATE TABLE Dostawcy (
   email         VARCHAR(120)
 );
 
-CREATE TABLE CzesciMaterialy (
+CREATE TABLE czesci_materialy (
   id_czesci          INTEGER         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nr_katalogowy      VARCHAR(60)     NOT NULL UNIQUE,
   nazwa              VARCHAR(150)    NOT NULL,
@@ -20,11 +20,11 @@ CREATE TABLE CzesciMaterialy (
   poziom_minimalny   NUMERIC(10,2)   NOT NULL,
   cena_zakupu        NUMERIC(10,2)   NOT NULL,
   cena_sprzedazy     NUMERIC(10,2)   NOT NULL,
-  id_dostawcy        INTEGER         NOT NULL REFERENCES Dostawcy(id_dostawcy),
+  id_dostawcy        INTEGER         NOT NULL REFERENCES dostawcy(id_dostawcy),
   status             INTEGER         NOT NULL
 );
 
-CREATE TABLE WydaniaCzesci (
+CREATE TABLE wydania_czesci (
   id_wydania        INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   id_zlecenia       INTEGER        ,
   id_prac_odbiorca  INTEGER        ,
@@ -35,17 +35,17 @@ CREATE TABLE WydaniaCzesci (
   uwagi             VARCHAR(255)   
 );
 
-CREATE TABLE PozycjeWydania (
+CREATE TABLE pozycje_wydania (
   id_poz_wydania   INTEGER         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  id_wydania       INTEGER         NOT NULL REFERENCES WydaniaCzesci(id_wydania),
-  id_czesci        INTEGER         NOT NULL REFERENCES CzesciMaterialy(id_czesci),
+  id_wydania       INTEGER         NOT NULL REFERENCES wydania_czesci(id_wydania),
+  id_czesci        INTEGER         NOT NULL REFERENCES czesci_materialy(id_czesci),
   ilosc            NUMERIC(10,2)   NOT NULL
 );
 
 
-CREATE TABLE ZamowieniaZakupu (
+CREATE TABLE zamowienia_zakupu (
   id_zamowienia        INTEGER     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  id_dostawcy          INTEGER     NOT NULL REFERENCES Dostawcy(id_dostawcy),
+  id_dostawcy          INTEGER     NOT NULL REFERENCES dostawcy(id_dostawcy),
   id_pracownika        INTEGER     NOT NULL,
   data_zgloszenia      TIMESTAMP   NOT NULL,
   data_oczek_dostawy   DATE        ,
@@ -53,15 +53,15 @@ CREATE TABLE ZamowieniaZakupu (
 );
 
 
-CREATE TABLE PozycjeZamowienia (
+CREATE TABLE pozycje_zamowienia (
   id_poz_zam         INTEGER         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  id_zamowienia      INTEGER         NOT NULL REFERENCES ZamowieniaZakupu(id_zamowienia),
-  id_czesci          INTEGER         NOT NULL REFERENCES CzesciMaterialy(id_czesci),
+  id_zamowienia      INTEGER         NOT NULL REFERENCES zamowienia_zakupu(id_zamowienia),
+  id_czesci          INTEGER         NOT NULL REFERENCES czesci_materialy(id_czesci),
   ilosc_zamawiania   NUMERIC(10,2)   NOT NULL,
   priorytet          INTEGER         NOT NULL 
 );
 
-CREATE TABLE Inwentaryzacje (
+CREATE TABLE inwentaryzacje (
   id_inwentaryzacji          INTEGER   GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   data                       DATE      NOT NULL,
   zakres                     INTEGER   NOT NULL,
@@ -69,10 +69,10 @@ CREATE TABLE Inwentaryzacje (
   status                     INTEGER   NOT NULL
 );
 
-CREATE TABLE PozycjeInwentaryzacji (
+CREATE TABLE pozycje_inwentaryzacji (
   id_poz_inw          INTEGER         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  id_inwentaryzacji   INTEGER         NOT NULL REFERENCES Inwentaryzacje(id_inwentaryzacji),
-  id_czesci           INTEGER         NOT NULL REFERENCES CzesciMaterialy(id_czesci),
+  id_inwentaryzacji   INTEGER         NOT NULL REFERENCES inwentaryzacje(id_inwentaryzacji),
+  id_czesci           INTEGER         NOT NULL REFERENCES czesci_materialy(id_czesci),
   ilosc_systemowa     NUMERIC(10,2)   NOT NULL,
   ilosc_rzeczywista   NUMERIC(10,2)   NOT NULL,
   roznica             NUMERIC(10,2)   NOT NULL,
