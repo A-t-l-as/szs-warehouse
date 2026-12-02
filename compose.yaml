@@ -39,6 +39,9 @@ services:
       context: ./
       target: run-backend
     restart: unless-stopped
+    depends_on:
+        db:
+            condition: service_healthy
     develop:
       watch:
         - path: ./backend/src
