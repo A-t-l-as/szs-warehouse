@@ -39,6 +39,14 @@ services:
       context: ./
       target: run-backend
     restart: unless-stopped
+    env_file:
+    - path: ./.sample.env
+      required: true # default
+    - path: ./.env
+      required: false
+    depends_on:
+        db:
+            condition: service_healthy
     develop:
       watch:
         - path: ./backend/src
