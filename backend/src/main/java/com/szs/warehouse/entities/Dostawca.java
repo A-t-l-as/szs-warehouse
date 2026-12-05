@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 
 import org.hibernate.Hibernate;
 
+
 @Entity
 @Table(name = "dostawcy")
 @NoArgsConstructor
@@ -81,6 +82,9 @@ public class Dostawca
 	 * Jeżeli wprowadzona wartość nie spełnia patternu to zwracane jest
 	 * message.
 	 * 
+	 * flags = Pattern.Flag.CASE_INSENSITIVE
+	 * Mówi walidatorowi, żeby przy sprawdzaniu regexu nie rozróżniał wielkich i małych liter.
+	 * 
 	 */
     
     
@@ -95,8 +99,9 @@ public class Dostawca
 	@Column(name = "nazwa", nullable = false, length = 150)
 	private String nazwa;
 
+	
 	@Pattern(regexp = "[0-9]{10}", message = "NIP musi składać się z 10 cyfr")
-	@Column(name = "nip", unique = true, columnDefinition = "char(10)")
+	@Column(name = "nip", unique = true, length = 10)
 	private String nip;
 	
 	
