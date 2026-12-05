@@ -15,6 +15,19 @@ import lombok.AccessLevel;
 import org.hibernate.Hibernate;
 
 
+/*
+ * @NoArgsConstructor generuje konstruktor domyślny,
+ * natomiast @AllArgsConstructor tworzy konstruktor parametryczny
+ * dla wszystkich pól klasy. Te konstruktory są wymagane. Jedyne czego
+ * brakuje to konstruktora parametrycznego ale bez podawania id.
+ * Jak tworzymy nowego dostawcę to nie obchodzi nas id - mamy świadomość
+ * że baza za nas ustawi odpowiednie id dla nowego dostawcy.
+ * Z tego właśnie powodu tworzymy ten konstruktor.
+ * 
+ * @Getter oraz @Setter generuje Gettery i settery dla wszystkich pól.
+ * 
+ */
+
 @Entity
 @Table(name = "dostawcy")
 @NoArgsConstructor
@@ -23,16 +36,7 @@ import org.hibernate.Hibernate;
 @Setter
 public class Dostawca 
 {
-	/*
-	 * @NoArgsConstructor generuje konstruktor domyślny,
-	 * natomiast @AllArgsConstructor tworzy konstruktor parametryczny
-	 * dla wszystkich pól klasy. Te konstruktory są wymagane. Jedyne czego
-	 * brakuje to konstruktora parametrycznego ale bez podawania id.
-	 * Jak tworzymy nowego dostawcę to nie obchodzi nas id - mamy świadomość
-	 * że baza za nas ustawi odpowiednie id dla nowego dostawcy.
-	 * Z tego właśnie powodu tworzymy ten konstruktor.
-	 *
-	 */
+
 	public Dostawca(String nazwa, String nip, String adres, String telefon, String email)
 	{
 		this.nazwa   = nazwa;
@@ -85,6 +89,8 @@ public class Dostawca
 	 * flags = Pattern.Flag.CASE_INSENSITIVE
 	 * Mówi walidatorowi, żeby przy sprawdzaniu regexu nie rozróżniał wielkich i małych liter.
 	 * 
+	 * @Setter(AccessLevel.NONE) nad konkretnym polem to wyjątek, który mówi: 
+	 * dla tego pola settera nie generuj.
 	 */
     
     
