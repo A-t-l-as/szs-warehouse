@@ -51,7 +51,7 @@ services:
       watch:
         - path: ./backend/src
           action: rebuild
-        - path: ./pom.xml
+        - path: ./backend/pom.xml
           action: rebuild
     networks:
       - default
