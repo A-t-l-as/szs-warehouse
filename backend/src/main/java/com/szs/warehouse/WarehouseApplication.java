@@ -32,9 +32,13 @@ public class WarehouseApplication {
             Connection conn = DriverManager.getConnection(url, userName, password);
             DSLContext ctx = DSL.using(conn, SQLDialect.POSTGRES);
 
-            ctx.insertInto(DSL.table("dostawcy"), DSL.field("nazwa"), DSL.field("nip"))
-                .values("Test Dostawca", "1234567890")
-                .execute();
+            try {
+                ctx.insertInto(DSL.table("dostawcy"), DSL.field("nazwa"), DSL.field("nip"))
+                    .values("Test Dostawca", "1234567890")
+                    .execute();
+            } catch (Exception e) {
+                // TODO: handle exception
+            }
 
             var result = ctx.selectFrom(DSL.table("dostawcy")).fetch();
             System.out.println(result);

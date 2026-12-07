@@ -2,8 +2,8 @@ FROM eclipse-temurin:21-jdk-jammy AS prepare-backend
 ENV HOME=/usr/backend
 RUN mkdir -p $HOME
 WORKDIR $HOME
-ADD ./backend/ $HOME
-ADD ./backend-build-and-run.sh $HOME
+ADD backend/ $HOME
+ADD build/scripts/build/backend-build-and-run.sh $HOME
 EXPOSE 6767
 
 FROM prepare-backend AS run-backend
@@ -15,7 +15,7 @@ FROM base AS frontend-base
 ENV HOME=/usr/frontend
 RUN mkdir -p $HOME
 WORKDIR $HOME
-ADD ./frontend/ $HOME
+ADD frontend/ $HOME
 RUN npm install
 RUN npm run build
 

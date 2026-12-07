@@ -51,14 +51,14 @@ services:
         -connectRetries=60
         migrate
     volumes:
-      - ./database/migration:/flyway/sql:ro
+      - ../../database/migration:/flyway/sql:ro
     depends_on:
         db:
             condition: service_healthy
 
   backend:
     build:
-      context: ./
+      context: ../../
       target: run-backend
     restart: unless-stopped
     env_file:
@@ -76,7 +76,7 @@ services:
         - path: ./backend/pom.xml
           action: rebuild
     volumes:
-      - ./backend/target/:/usr/backend/target-out/
+      - ../../backend/target/:/usr/backend/target-out/
     networks:
       - default
       - proxy
@@ -92,7 +92,7 @@ services:
 
   frontend:
     build:
-      context: ./
+      context: ../../
       target: run-frontend-dev
     restart: unless-stopped
     develop:
