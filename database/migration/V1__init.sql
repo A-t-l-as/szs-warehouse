@@ -8,7 +8,7 @@
 CREATE TABLE dostawcy (
   id_dostawcy   INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   nazwa         VARCHAR(150)   NOT NULL,
-  nip           CHAR(10)       UNIQUE,
+  nip           VARCHAR(10)       UNIQUE,
   adres         VARCHAR(200)   ,
   telefon       VARCHAR(20)    ,
   email         VARCHAR(120)   ,
