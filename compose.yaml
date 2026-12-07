@@ -75,6 +75,8 @@ services:
           action: rebuild
         - path: ./backend/pom.xml
           action: rebuild
+    volumes:
+      - ./backend/target/:/usr/backend/target-out/
     networks:
       - default
       - proxy
