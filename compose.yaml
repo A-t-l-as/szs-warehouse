@@ -17,7 +17,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
   db:
-    image: postgres:17
+    image: postgres:18
     restart: unless-stopped
     env_file:
     - path: ./.sample.env
@@ -25,7 +25,7 @@ services:
     - path: ./.env
       required: false
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test:
         - CMD-SHELL
@@ -33,6 +33,28 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  flyway:
+    image: flyway/flyway
+    env_file:
+      - path: ./.sample.env
+        required: true # default
+      - path: ./.env
+        required: false
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        flyway
+        -url="$${JDBC_POSTGRES_URL}"
+        -user="$${POSTGRES_USER}"
+        -password="$${POSTGRES_PASSWORD}"
+        -connectRetries=60
+        migrate
+    volumes:
+      - ./database/migration:/flyway/sql:ro
+    depends_on:
+        db:
+            condition: service_healthy
 
   backend:
     build:
@@ -45,14 +67,16 @@ services:
     - path: ./.env
       required: false
     depends_on:
-        db:
-            condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
     develop:
       watch:
         - path: ./backend/src
           action: rebuild
-        - path: ./pom.xml
+        - path: ./backend/pom.xml
           action: rebuild
+    volumes:
+      - ./backend/target/:/usr/backend/target-out/
     networks:
       - default
       - proxy
