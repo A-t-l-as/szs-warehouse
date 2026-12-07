@@ -12,7 +12,7 @@ jobs:
       - name: Run docker compose
         uses: hoverkraft-tech/compose-action@2b5b9a275511b1f6f417d2095608d6290c10aec4 # v3.2.2
         with:
-          compose-file: "./compose.yaml"
+          compose-file: "./build/docker/compose.yaml"
 
       # Do not run any tests for now
       #
