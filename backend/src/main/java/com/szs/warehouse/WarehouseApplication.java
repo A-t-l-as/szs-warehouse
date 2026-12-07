@@ -28,7 +28,7 @@ public class WarehouseApplication {
             var env = System.getenv();
             String userName = env.get("POSTGRES_USER");
             String password = env.get("POSTGRES_PASSWORD");
-            String url = env.get("SPRING_BOOT_POSTGRES_URL");
+            String url = env.get("JDBC_POSTGRES_URL");
             Connection conn = DriverManager.getConnection(url, userName, password);
             DSLContext ctx = DSL.using(conn, SQLDialect.POSTGRES);
 
