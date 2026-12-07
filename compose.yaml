@@ -34,6 +34,28 @@ services:
       timeout: 5s
       retries: 10
 
+  flyway:
+    image: flyway/flyway
+    env_file:
+      - path: ./.sample.env
+        required: true # default
+      - path: ./.env
+        required: false
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        flyway
+        -url="$${JDBC_POSTGRES_URL}"
+        -schemas="$${POSTGRES_SCHEMA}"
+        -user="$${POSTGRES_USER}"
+        -password="$${POSTGRES_PASSWORD}"
+        -connectRetries=60
+        migrate
+    volumes:
+      - ./database/migration:/flyway/sql:ro
+    depends_on:
+      - db
+
   backend:
     build:
       context: ./
