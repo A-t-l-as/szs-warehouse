@@ -1,4 +1,4 @@
-package com.szs.warehouse;
+package com.szs.warehouse.controllers;
 
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
