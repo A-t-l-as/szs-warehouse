@@ -40,25 +40,25 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@RequestBody RegisterRequest newUser) {
         try {
-            log.trace("normalizing email");
+            log.trace("/register: " + "normalizing email");
             newUser.email = newUser.email.toUpperCase();
-            log.trace("email is normalized");
+            log.trace("/register: " + "email is normalized");
 
-            log.trace("checking is the email already registered [ " + newUser.email + " ]");
+            log.trace("/register: " + "checking is the email already registered [ " + newUser.email + " ]");
             if (authService.isRegistered(newUser.email)) {
-                log.debug("email already registered");
+                log.debug("/register: " + "email already registered");
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "User is already registered");
             }
-            log.trace("email isnt registered");
+            log.trace("/register: " + "email isnt registered");
 
-            log.trace("registering");
+            log.trace("/register: " + "registering");
             var newUserInDatabaseOptional = authService.register(newUser);
             if (newUserInDatabaseOptional.isEmpty()) {
-                log.debug("failde to register");
+                log.debug("/register: " + "failde to register");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
             }
             org.jooq.Record newUserInDatabase = newUserInDatabaseOptional.get();
-            log.trace("registered");
+            log.trace("/register: " + "registered");
 
 	        Long now = System.currentTimeMillis();
             String token = Jwts.builder()
@@ -70,7 +70,7 @@ public class AuthController {
                     .compact();
 
             if (!this.tokenService.createNewToken(token, ((int)newUserInDatabase.get("id_pracownika")))) {
-                log.debug("failde to create token");
+                log.debug("/register: " + "failde to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Registered, but couldn't create the token");
             }
 
@@ -84,17 +84,17 @@ public class AuthController {
     @PostMapping("/login")
     public String login(@RequestBody LoginRequest loginData) {
         try {
-            log.trace("normalizing email");
+            log.trace("/login: " + "normalizing email");
             loginData.email = loginData.email.toUpperCase();
-            log.trace("email is normalized");
+            log.trace("/login: " + "email is normalized");
 
             var userInDatabaseOptional = this.authService.login(loginData);
             if (userInDatabaseOptional.isEmpty()) {
-                log.debug("failde to login");
+                log.debug("/login: " + "failde to login");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Login falied");
             }
             var userInDatabase = userInDatabaseOptional.get();
-            log.trace("logged in");
+            log.trace("/login: " + "logged in");
 
 	        Long now = System.currentTimeMillis();
             String token = Jwts.builder()
@@ -106,16 +106,16 @@ public class AuthController {
                     .compact();
 
             if (!this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")))) {
-                log.debug("failde to expire tokens");
+                log.debug("/login: " + "failde to expire tokens");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
             }
             if (!this.tokenService.createNewToken(token, ((int)userInDatabase.get("id_pracownika")))) {
-                log.debug("failde to create token");
+                log.debug("/login: " + "failde to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't create the token");
             }
             return token;
         } catch (Exception e) {
-            log.error("/register: " + e);
+            log.error("/login: " + e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
         }
     }
