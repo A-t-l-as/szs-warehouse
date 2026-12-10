@@ -14,6 +14,7 @@ CREATE TABLE pracownicy (
   telefon            VARCHAR(20)    NOT NULL,
   email              VARCHAR(120)   NOT NULL UNIQUE,
   haslo_hash         VARCHAR(255)   NOT NULL,
+  haslo_salt         BYTEA          NOT NULL,
   rola               INTEGER        NOT NULL,
   nr_konta           VARCHAR(34)    ,
   id_dzialu          INTEGER        NOT NULL REFERENCES dzialy(id_dzialu),
