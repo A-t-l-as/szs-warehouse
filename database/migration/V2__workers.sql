@@ -8,19 +8,19 @@ CREATE TABLE pracownicy (
   id_pracownika      INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   imie               VARCHAR(60)    NOT NULL,
   nazwisko           VARCHAR(80)    NOT NULL,
-  pesel              CHAR(11)       UNIQUE,
+  pesel              CHAR(11)       NOT NULL UNIQUE,
   data_urodzenia     DATE           NOT NULL,
   adres              VARCHAR(200)   NOT NULL,
   telefon            VARCHAR(20)    NOT NULL,
   email              VARCHAR(120)   NOT NULL UNIQUE,
   haslo_hash         VARCHAR(255)   NOT NULL,
   haslo_salt         BYTEA          NOT NULL,
-  rola               INTEGER        NOT NULL,
+  rola               INTEGER        ,
   nr_konta           VARCHAR(34)    ,
-  id_dzialu          INTEGER        NOT NULL REFERENCES dzialy(id_dzialu),
-  stanowisko         VARCHAR(100)   NOT NULL,
-  data_zatrudnienia  DATE           NOT NULL,
-  wymiar_etatu       NUMERIC(3,2)   NOT NULL,
+  id_dzialu          INTEGER        REFERENCES dzialy(id_dzialu),
+  stanowisko         VARCHAR(100)   ,
+  data_zatrudnienia  DATE           ,
+  wymiar_etatu       NUMERIC(3,2)   ,
   data_rozwiazania   DATE           ,
   status             INTEGER        DEFAULT 1 NOT NULL,
 
@@ -42,7 +42,7 @@ COMMENT ON COLUMN pracownicy.rola IS
   '1=Magazynier, 2=Mechanik, 3=Kierownik, 4=Administrator';
 
 COMMENT ON COLUMN pracownicy.status IS
-  '1=Aktywny, 2=Zawieszony, 3=Zwolniony';
+  '1=Nowy, 2=Aktywny, 3=Zawieszony, 4=Zwolniony';
 
 ALTER TABLE wydania_czesci
   ADD CONSTRAINT fk_wydania_odbiorca
