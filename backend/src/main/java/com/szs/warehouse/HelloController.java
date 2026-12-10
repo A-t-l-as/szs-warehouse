@@ -1,14 +1,12 @@
 package com.szs.warehouse;
 
-import java.net.NetworkInterface;
-
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Configuration 
+@Configuration
 class InnerApplication implements ApplicationListener<WebServerInitializedEvent> {
     static int port;
 
@@ -21,9 +19,8 @@ class InnerApplication implements ApplicationListener<WebServerInitializedEvent>
 @RestController
 public class HelloController {
 
-  @GetMapping("/")
-  public String index() {
-    return "Welcome from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
-  }
-
+    @GetMapping("/hi")
+    public String helloWorld() {
+        return "Welcome from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
+    }
 }
