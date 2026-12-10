@@ -11,6 +11,7 @@ import org.jooq.Record;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.szs.warehouse.repositories.PracownicyRepository;
 import com.szs.warehouse.requests.LoginRequest;
@@ -39,7 +40,8 @@ public class AuthService {
     public boolean isRegistered(String email) {
         return authRepository.FindWorkerByEmail(email).isPresent();
     }
-
+    
+    @Transactional 
     public Optional<Record> register(RegisterRequest newUser) {
         final int databasePassHashStorgeLen = 252;
         byte[] result = new byte[(databasePassHashStorgeLen * 3) / 4];
@@ -52,6 +54,7 @@ public class AuthService {
                 newUser.adres, newUser.telefon, newUser.email, encodedPassword, salt, 1);
     }
 
+    @Transactional 
     public Optional<Record> login(LoginRequest loginData) {
         var userOpt = authRepository.FindWorkerByEmail(loginData.email);
         if (userOpt.isEmpty()) {

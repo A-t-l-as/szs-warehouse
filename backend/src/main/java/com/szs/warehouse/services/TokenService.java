@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 
 import com.szs.warehouse.repositories.TokenRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class TokenService {
     private final TokenRepository tokenRepository;
@@ -12,6 +14,7 @@ public class TokenService {
         this.tokenRepository = repository;
     }
 
+    @Transactional 
     public boolean createNewToken(String token, int userId) {
         return this.tokenRepository.insertToken(token, userId);
     }

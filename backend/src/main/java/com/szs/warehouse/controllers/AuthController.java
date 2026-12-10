@@ -21,6 +21,7 @@ import com.szs.warehouse.services.TokenService;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.transaction.Transactional;
 
 @RestController
 @RequestMapping("/auth")
@@ -37,6 +38,7 @@ public class AuthController {
         this.tokenService = tokenService;
     }
 
+    @Transactional 
     @PostMapping("/register")
     public String register(@RequestBody RegisterRequest newUser) {
         try {
@@ -83,6 +85,7 @@ public class AuthController {
         }
     }
 
+    @Transactional 
     @PostMapping("/login")
     public String login(@RequestBody LoginRequest loginData) {
         try {
