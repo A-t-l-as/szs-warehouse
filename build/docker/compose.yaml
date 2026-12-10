@@ -20,8 +20,8 @@ services:
     image: postgres:18
     restart: unless-stopped
     env_file:
-    - path: ./.sample.env
-      required: true # default
+    - path: ./.sample.env # default
+      required: false 
     - path: ./.env
       required: false
     volumes:
@@ -62,8 +62,8 @@ services:
       target: run-backend
     restart: unless-stopped
     env_file:
-    - path: ./.sample.env
-      required: true # default
+    - path: ./.sample.env # default
+      required: false 
     - path: ./.env
       required: false
     depends_on:
@@ -71,9 +71,9 @@ services:
         condition: service_completed_successfully
     develop:
       watch:
-        - path: ./backend/src
+        - path: ../../backend/src
           action: rebuild
-        - path: ./backend/pom.xml
+        - path: ../../backend/pom.xml
           action: rebuild
     volumes:
       - ../../backend/target/:/usr/backend/target-out/
@@ -97,15 +97,15 @@ services:
     restart: unless-stopped
     develop:
       watch:
-        - path: ./frontend/src
+        - path: ../../frontend/src
           action: sync
           target: /usr/frontend/src
-        - path: ./frontend/public
+        - path: ../../frontend/public
           action: sync
           target: /usr/frontend/public
-        - path: ./frontend/package.json
+        - path: ../../frontend/package.json
           action: rebuild
-        - path: ./frontend/vite.config.ts
+        - path: ../../frontend/vite.config.ts
           action: rebuild
     networks:
       - proxy
