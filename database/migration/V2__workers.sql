@@ -32,7 +32,7 @@ CREATE TABLE pracownicy (
   CONSTRAINT chk_prac_etat              CHECK (wymiar_etatu > 0 AND wymiar_etatu <= 1),
   CONSTRAINT chk_prac_data_rozwiazania  CHECK (data_rozwiazania >= data_zatrudnienia),
   CONSTRAINT chk_prac_rola              CHECK (rola IN (1, 2, 3, 4)),
-  CONSTRAINT chk_prac_status            CHECK (status IN (1, 2, 3))
+  CONSTRAINT chk_prac_status            CHECK (status IN (1, 2, 3, 4))
 );
 
 COMMENT ON COLUMN pracownicy.email IS
