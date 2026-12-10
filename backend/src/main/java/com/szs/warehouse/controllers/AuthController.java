@@ -75,6 +75,8 @@ public class AuthController {
             }
 
             return token;
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             log.error("/register: " + e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
@@ -114,6 +116,8 @@ public class AuthController {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't create the token");
             }
             return token;
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             log.error("/login: " + e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
