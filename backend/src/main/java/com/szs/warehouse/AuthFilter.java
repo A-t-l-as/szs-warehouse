@@ -22,7 +22,7 @@ public class AuthFilter extends OncePerRequestFilter {
         String requestURI = request.getRequestURI();
         String authHeader = request.getHeader("Authorization");
 
-        if (requestURI.equals("/auth/login") || requestURI.equals("/auth/signup") || requestURI.equals("/hi")) {
+        if (requestURI.equals("/auth/login") || requestURI.equals("/auth/register") || requestURI.equals("/hi")) {
             chain.doFilter(request, response);
             return;
         }
