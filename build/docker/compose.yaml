@@ -83,12 +83,26 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
+
       traefik.http.routers.backend.entrypoints: web
       traefik.http.routers.backend.priority: 1000
       traefik.http.routers.backend.rule: PathPrefix(`/api`)
+      traefik.http.routers.backend.service: backend
+      traefik.http.routers.backend.middlewares: strip-api
+
+      traefik.http.routers.backend-login.entrypoints: web
+      traefik.http.routers.backend-login.priority: 1001
+      traefik.http.routers.backend-login.rule: PathPrefix(`/api/auth/`)
+      traefik.http.routers.backend-login.service: backend
+      traefik.http.routers.backend-login.middlewares: login-limit,strip-api
+
+      traefik.http.middlewares.login-limit.ratelimit.average: 5
+      traefik.http.middlewares.login-limit.ratelimit.period: 1m
+      traefik.http.middlewares.login-limit.ratelimit.burst: 5
+
       traefik.http.services.backend.loadbalancer.server.port: 6767
       traefik.http.middlewares.strip-api.stripprefix.prefixes: /api
-      traefik.http.routers.backend.middlewares: strip-api
+
 
   frontend:
     build:
@@ -112,6 +126,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
+
       traefik.http.routers.client.entrypoints: web
       traefik.http.routers.client.priority: 1
       traefik.http.routers.client.rule: PathPrefix(`/`)
