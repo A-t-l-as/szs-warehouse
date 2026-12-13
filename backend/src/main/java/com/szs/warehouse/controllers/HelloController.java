@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.szs.warehouse.services.AuthService;
 import com.szs.warehouse.services.TokenService;
 
 import jakarta.servlet.http.HttpServletRequest;

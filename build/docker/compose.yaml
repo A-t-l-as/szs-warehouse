@@ -66,6 +66,8 @@ services:
       required: false 
     - path: ./.env
       required: false
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
     depends_on:
       flyway:
         condition: service_completed_successfully
