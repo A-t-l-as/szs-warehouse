@@ -23,4 +23,9 @@ public class HelloController {
     public String helloWorld() {
         return "Welcome from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
     }
+
+    @GetMapping("/user/hi")
+    public String helloUser() {
+        return "Welcome to user from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
+    }
 }

@@ -28,17 +28,15 @@ import jakarta.transaction.Transactional;
 public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
-    private final SecretKey     secretKey;
-    private final AuthService   authService;
-    private final TokenService  tokenService;
+    private final AuthService authService;
+    private final TokenService tokenService;
 
-    public AuthController(@Value("${jwt.secret}") String secret, AuthService authService, TokenService tokenService) {
+    public AuthController(AuthService authService, TokenService tokenService) {
         this.authService = authService;
-        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes());
         this.tokenService = tokenService;
     }
 
-    @Transactional 
+    @Transactional
     @PostMapping("/register")
     public String register(@RequestBody RegisterRequest newUser) {
         try {
@@ -62,21 +60,14 @@ public class AuthController {
             org.jooq.Record newUserInDatabase = newUserInDatabaseOptional.get();
             log.trace("/register: " + "registered");
 
-	        Long now = System.currentTimeMillis();
-            String token = Jwts.builder()
-                    .subject(((String)newUserInDatabase.get("email")))
-                    .claim("inner", newUserInDatabase.get("id_pracownika"))
-                    .issuedAt(new Date(now))
-                    .expiration(new Date(now + 10000))
-                    .signWith(secretKey, Jwts.SIG.HS256)
-                    .compact();
-
-            if (!this.tokenService.createNewToken(token, ((int)newUserInDatabase.get("id_pracownika")))) {
+            var tokenOpt = this.tokenService.createNewToken(((String) newUserInDatabase.get("email")),
+                    ((Integer) newUserInDatabase.get("id_pracownika")));
+            if (tokenOpt.isEmpty()) {
                 log.debug("/register: " + "failde to create token");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Registered, but couldn't create the token");
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Registered, but couldn't create the token");
             }
-
-            return token;
+            return tokenOpt.get();
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
@@ -101,24 +92,16 @@ public class AuthController {
             var userInDatabase = userInDatabaseOptional.get();
             log.trace("/login: " + "logged in");
 
-	        Long now = System.currentTimeMillis();
-            String token = Jwts.builder()
-                    .subject(((String)userInDatabase.get("email")))
-                    .claim("inner", userInDatabase.get("id_pracownika"))
-                    .issuedAt(new Date(now))
-                    .expiration(new Date(now + 10000))
-                    .signWith(secretKey, Jwts.SIG.HS256)
-                    .compact();
-
             if (!this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")))) {
                 log.debug("/login: " + "failde to expire tokens");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
             }
-            if (!this.tokenService.createNewToken(token, ((int)userInDatabase.get("id_pracownika")))) {
+            var tokenOpt = this.tokenService.createNewToken(((String)userInDatabase.get("email")), ((Integer)userInDatabase.get("id_pracownika")));
+            if (tokenOpt.isEmpty()) {
                 log.debug("/login: " + "failde to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't create the token");
             }
-            return token;
+            return tokenOpt.get();
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {

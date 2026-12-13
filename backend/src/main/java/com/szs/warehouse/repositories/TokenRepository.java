@@ -1,6 +1,10 @@
 package com.szs.warehouse.repositories;
 
+import java.util.Date;
+import java.util.Optional;
+
 import org.jooq.DSLContext;
+import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
@@ -12,13 +16,19 @@ public class TokenRepository {
         this.ctx = ctx;
     }
 
-    public boolean insertToken(String token, Integer userId) {
-        return ctx.insertInto(DSL.table("tokens"), DSL.field("token"), DSL.field("id_pracownika"), DSL.field("status"))
-                .values(token, userId, 1)
+    public boolean insertToken(String token, Integer userId, Date expireDate) {
+        return ctx
+                .insertInto(DSL.table("tokens"), DSL.field("token"), DSL.field("expire_date"),
+                        DSL.field("id_pracownika"), DSL.field("status"))
+                .values(token, expireDate, userId, 1)
                 .execute() == 1;
     }
 
     public boolean expireTokens(Integer userId) {
         return ctx.update(DSL.table("tokens")).set(DSL.field("status"), 2).where("id_pracownika = ?", userId).execute() >= 1;
+    }
+
+    public Optional<Record> findToken(String token, Integer userId) {
+        return ctx.selectFrom(DSL.table("tokens")).where("id_pracownika = ? AND token = ?", userId, token).fetchOptional();
     }
 }
