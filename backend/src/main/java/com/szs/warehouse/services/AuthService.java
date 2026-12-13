@@ -58,7 +58,7 @@ public class AuthService {
     public Optional<Record> login(LoginRequest loginData) {
         var userOpt = authRepository.FindWorkerByEmail(loginData.email);
         if (userOpt.isEmpty()) {
-            return null;
+            return Optional.empty();
         }
         Record user = userOpt.get(); 
 
@@ -70,7 +70,7 @@ public class AuthService {
         final String encodedPassword = Base64.getEncoder().encodeToString(result);
         log.trace("hashed password and length [" + encodedPassword + ", " + encodedPassword.length() + " ]");
         if (!encodedPassword.equals(((String)user.get("haslo_hash")))) {
-            return null;
+            return Optional.empty();
         }
 
         return Optional.of(user);

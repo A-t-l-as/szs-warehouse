@@ -28,7 +28,7 @@ public class PracownicyRepository {
                 .values(imie, nazwisko, pesel, data_urodzenia, adres, telefon, email, haslo_hash, haslo_salt, status).execute() == 1;
 
         if (!isInserted) {
-            return null;
+            return Optional.empty();
         }
 
         return ctx.selectFrom("pracownicy").where("pracownicy.email = ?", email).fetchOptional();

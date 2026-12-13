@@ -16,12 +16,16 @@ public class TokenRepository {
         this.ctx = ctx;
     }
 
-    public boolean insertToken(String token, Integer userId, Date expireDate) {
+    public boolean insertToken(String token, Integer userId, Date expireDate, Date createDate) {
         return ctx
                 .insertInto(DSL.table("tokens"), DSL.field("token"), DSL.field("expire_date"),
-                        DSL.field("id_pracownika"), DSL.field("status"))
-                .values(token, expireDate, userId, 1)
+                        DSL.field("create_date"), DSL.field("id_pracownika"), DSL.field("status"))
+                .values(token, expireDate, createDate, userId, 1)
                 .execute() == 1;
+    }
+
+    public boolean updateSessionToken(String token, String oldToken, Integer userId) {
+        return ctx.update(DSL.table("tokens")).set(DSL.field("token"), token).where("id_pracownika = ? AND token = ?", userId, oldToken).execute() >= 1;
     }
 
     public boolean expireTokens(Integer userId) {

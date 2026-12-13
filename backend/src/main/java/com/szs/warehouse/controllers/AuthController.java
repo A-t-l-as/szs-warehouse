@@ -1,12 +1,7 @@
 package com.szs.warehouse.controllers;
 
-import java.util.Date;
-
-import javax.crypto.SecretKey;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,9 +13,9 @@ import com.szs.warehouse.requests.LoginRequest;
 import com.szs.warehouse.requests.RegisterRequest;
 import com.szs.warehouse.services.AuthService;
 import com.szs.warehouse.services.TokenService;
+import com.szs.warehouse.services.TokenService.ValidationResult;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 
 @RestController
@@ -108,5 +103,82 @@ public class AuthController {
             log.error("/login: " + e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
         }
+    }
+
+    @PostMapping("/renew")
+    public String renew(HttpServletRequest request) {
+        try {
+            final String tokenPrefix    = "Bearer ";
+                  String authHeader     = request.getHeader("Authorization");
+
+            if (authHeader == null || !authHeader.startsWith(tokenPrefix)) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            }
+    
+            String  token               = authHeader.substring(tokenPrefix.length());
+            boolean isJwtValid          = this.tokenService.validateToken(token);
+            if (!isJwtValid) {
+                log.trace("/renew: jwt is invalid");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            }
+
+
+            String  email               = this.tokenService.forceGetClaims(token).getSubject();
+            Integer userId              = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
+            boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
+            var     validationResultOpt = this.tokenService.validateSession(token, userId);
+            boolean             doesSessionExists;
+            ValidationResult    sessionValidationResult;
+
+            if (validationResultOpt.isEmpty()) {
+                doesSessionExists = false;
+                sessionValidationResult = this.tokenService.new ValidationResult() ;
+            } else {
+                doesSessionExists = true;
+                sessionValidationResult = validationResultOpt.get();
+            }
+
+            if (!doesSessionExists) {
+                this.sessionDie(userId);
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            }
+
+            if (sessionValidationResult.IsExpired && !sessionValidationResult.IsSessionActive) {
+                this.sessionDie(userId);
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            }
+
+            if (isJwtExpired && !sessionValidationResult.IsExpired && sessionValidationResult.IsSessionActive) {
+                var tokenOpt = this.tokenService.updateToken(token, email, userId);
+                if (tokenOpt.isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
+                }
+                return tokenOpt.get();
+            }
+
+            if (isJwtExpired && sessionValidationResult.IsExpired && sessionValidationResult.IsWithinTheOneDay && sessionValidationResult.IsSessionActive) {
+                this.tokenService.expireTokens(userId);
+                var tokenOpt = this.tokenService.createNewToken(email, userId);
+                if (tokenOpt.isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
+                }
+                return tokenOpt.get();
+            }
+
+            log.trace("/rernew: not renewed");
+            log.trace("/rernew: " + !isJwtExpired);
+            log.trace("/rernew: " + !sessionValidationResult.IsExpired);
+            log.trace("/rernew: " + sessionValidationResult.IsSessionActive);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("/renew: " + e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+        }
+    }
+
+    private void sessionDie(Integer userId) {
+        this.tokenService.deleteTokens(userId);
     }
 }

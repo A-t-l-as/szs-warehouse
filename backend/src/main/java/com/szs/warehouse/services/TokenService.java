@@ -1,5 +1,6 @@
 package com.szs.warehouse.services;
 
+import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -27,8 +28,8 @@ public class TokenService {
     public TokenService(@Value("${jwt.secret}") String secret, TokenRepository repository) {
         this.tokenRepository        = repository;
         this.secretKey              = Keys.hmacShaKeyFor(secret.getBytes());
-        this.jwtExpirationTime      = TimeUnit.MINUTES.toMillis(15);
-        this.sessionExpirationTime  = TimeUnit.DAYS.toMillis(1);
+        this.jwtExpirationTime      = TimeUnit.MINUTES.toMillis(2);
+        this.sessionExpirationTime  = TimeUnit.HOURS.toMillis(2);
     }
 
     @Transactional 
@@ -44,8 +45,25 @@ public class TokenService {
                 .compact();
 
         if (!this.tokenRepository.insertToken(token, userId,
-                new Date(now + this.sessionExpirationTime))) {
-            return null;
+                new Date(now + this.sessionExpirationTime), new Date(now))) {
+            return Optional.empty();
+        }
+        return Optional.of(token);
+    }
+
+    public Optional<String> updateToken(String oldToken, String email, Integer userId) {
+        Long now = System.currentTimeMillis();
+
+        String token = Jwts.builder()
+                .subject(email)
+                .claim("inner", userId)
+                .issuedAt(new Date(now))
+                .expiration(new Date(now + this.jwtExpirationTime))
+                .signWith(secretKey, Jwts.SIG.HS256)
+                .compact();
+
+        if (!this.tokenRepository.updateSessionToken(token, oldToken, userId)) {
+            return Optional.empty();
         }
         return Optional.of(token);
     }
@@ -101,20 +119,23 @@ public class TokenService {
     public class ValidationResult {
         public boolean IsSessionActive;
         public boolean IsExpired;
+        public boolean IsWithinTheOneDay;
     }
 
     public Optional<ValidationResult> validateSession(String token, Integer userId) {
         ValidationResult result = new ValidationResult();
         var sessionOpt = this.tokenRepository.findToken(token, userId);
         if (sessionOpt.isEmpty()) {
-            return null;
+            return Optional.empty();
         }
 
         Long now    = System.currentTimeMillis();
         var session = sessionOpt.get();
 
-        result.IsSessionActive  = ((Integer)session.get("status")).equals(1);
-        result.IsExpired        = (new Date(now)).after((Date)session.get("expire_date"));
+        result.IsSessionActive      = ((Integer)session.get("status")).equals(1);
+        result.IsExpired            = (new Date(now)).after(Date.from(((OffsetDateTime)session.get("expire_date")).toInstant()));
+        // TODO: implement IsWithinTheOneDay check
+        result.IsWithinTheOneDay    = false; //(new Date(now)).after((Date)session.get("expire_date"));
 
         return Optional.of(result);
     }
