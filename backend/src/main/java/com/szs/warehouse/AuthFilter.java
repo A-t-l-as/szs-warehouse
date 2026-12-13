@@ -4,7 +4,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
@@ -28,6 +27,7 @@ public class AuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
+        final String ipAddr         = request.getRemoteAddr();
         final String tokenPrefix    = "Bearer ";
               String requestURI     = request.getRequestURI();
               String authHeader     = request.getHeader("Authorization");
@@ -53,7 +53,7 @@ public class AuthFilter extends OncePerRequestFilter {
 
         Integer userId              = this.tokenService.getClaims(token).get("inner", Integer.class);
         boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
-        var     validationResultOpt = this.tokenService.validateSession(token, userId);
+        var     validationResultOpt = this.tokenService.validateSession(token, userId, ipAddr);
         boolean             doesSessionExists;
         ValidationResult    sessionValidationResult;
 
@@ -67,6 +67,12 @@ public class AuthFilter extends OncePerRequestFilter {
 
         if (!doesSessionExists) {
             log.trace("authfilter: session doesnt exsits");
+            this.sessionDie(userId);
+            this.setResponseUnauthorized(response);
+            return;
+        }
+        if (!sessionValidationResult.IsIpValid) {
+            log.trace("authfilter: ip is invalid");
             this.sessionDie(userId);
             this.setResponseUnauthorized(response);
             return;

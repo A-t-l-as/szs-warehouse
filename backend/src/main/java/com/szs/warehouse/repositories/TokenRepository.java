@@ -16,11 +16,11 @@ public class TokenRepository {
         this.ctx = ctx;
     }
 
-    public boolean insertToken(String token, Integer userId, Date expireDate, Date createDate) {
+    public boolean insertToken(String token, String ipAddr, Integer userId, Date expireDate, Date createDate) {
         return ctx
                 .insertInto(DSL.table("tokens"), DSL.field("token"), DSL.field("expire_date"),
-                        DSL.field("create_date"), DSL.field("id_pracownika"), DSL.field("status"))
-                .values(token, expireDate, createDate, userId, 1)
+                        DSL.field("create_date"), DSL.field("id_pracownika"), DSL.field("status"), DSL.field("ip_address"))
+                .values(token, expireDate, createDate, userId, 1, ipAddr)
                 .execute() == 1;
     }
 

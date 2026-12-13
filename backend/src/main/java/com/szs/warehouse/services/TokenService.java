@@ -33,7 +33,7 @@ public class TokenService {
     }
 
     @Transactional 
-    public Optional<String> createNewToken(String email, Integer userId) {
+    public Optional<String> createNewToken(String ipAddr, String email, Integer userId) {
         Long now = System.currentTimeMillis();
 
         String token = Jwts.builder()
@@ -44,7 +44,7 @@ public class TokenService {
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
 
-        if (!this.tokenRepository.insertToken(token, userId,
+        if (!this.tokenRepository.insertToken(token, ipAddr, userId,
                 new Date(now + this.sessionExpirationTime), new Date(now))) {
             return Optional.empty();
         }
@@ -117,12 +117,13 @@ public class TokenService {
     }
 
     public class ValidationResult {
+        public boolean IsIpValid;
         public boolean IsSessionActive;
         public boolean IsExpired;
         public boolean IsWithinTheOneDay;
     }
 
-    public Optional<ValidationResult> validateSession(String token, Integer userId) {
+    public Optional<ValidationResult> validateSession(String token, Integer userId, String ipAddr) {
         ValidationResult result = new ValidationResult();
         var sessionOpt = this.tokenRepository.findToken(token, userId);
         if (sessionOpt.isEmpty()) {
@@ -136,6 +137,7 @@ public class TokenService {
         result.IsExpired            = (new Date(now)).after(Date.from(((OffsetDateTime)session.get("expire_date")).toInstant()));
         // TODO: implement IsWithinTheOneDay check
         result.IsWithinTheOneDay    = false; //(new Date(now)).after((Date)session.get("expire_date"));
+        result.IsIpValid            = ((String)session.get("ip_address")).equals(ipAddr);
 
         return Optional.of(result);
     }

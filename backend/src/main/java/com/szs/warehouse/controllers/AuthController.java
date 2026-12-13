@@ -33,7 +33,7 @@ public class AuthController {
 
     @Transactional
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest newUser) {
+    public String register(@RequestBody RegisterRequest newUser, HttpServletRequest request) {
         try {
             log.trace("/register: " + "normalizing email");
             newUser.email = newUser.email.toUpperCase();
@@ -55,7 +55,7 @@ public class AuthController {
             org.jooq.Record newUserInDatabase = newUserInDatabaseOptional.get();
             log.trace("/register: " + "registered");
 
-            var tokenOpt = this.tokenService.createNewToken(((String) newUserInDatabase.get("email")),
+            var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), ((String) newUserInDatabase.get("email")),
                     ((Integer) newUserInDatabase.get("id_pracownika")));
             if (tokenOpt.isEmpty()) {
                 log.debug("/register: " + "failde to create token");
@@ -73,7 +73,7 @@ public class AuthController {
 
     @Transactional 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest loginData) {
+    public String login(@RequestBody LoginRequest loginData, HttpServletRequest request) {
         try {
             log.trace("/login: " + "normalizing email");
             loginData.email = loginData.email.toUpperCase();
@@ -91,7 +91,7 @@ public class AuthController {
                 log.debug("/login: " + "failde to expire tokens");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
             }
-            var tokenOpt = this.tokenService.createNewToken(((String)userInDatabase.get("email")), ((Integer)userInDatabase.get("id_pracownika")));
+            var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), ((String)userInDatabase.get("email")), ((Integer)userInDatabase.get("id_pracownika")));
             if (tokenOpt.isEmpty()) {
                 log.debug("/login: " + "failde to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't create the token");
@@ -126,7 +126,7 @@ public class AuthController {
             String  email               = this.tokenService.forceGetClaims(token).getSubject();
             Integer userId              = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
             boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
-            var     validationResultOpt = this.tokenService.validateSession(token, userId);
+            var     validationResultOpt = this.tokenService.validateSession(token, userId, request.getRemoteAddr());
             boolean             doesSessionExists;
             ValidationResult    sessionValidationResult;
 
@@ -139,6 +139,11 @@ public class AuthController {
             }
 
             if (!doesSessionExists) {
+                this.sessionDie(userId);
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            }
+            if (!sessionValidationResult.IsIpValid) {
+                log.trace("/renew: ip is invalid");
                 this.sessionDie(userId);
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
             }
@@ -158,7 +163,7 @@ public class AuthController {
 
             if (isJwtExpired && sessionValidationResult.IsExpired && sessionValidationResult.IsWithinTheOneDay && sessionValidationResult.IsSessionActive) {
                 this.tokenService.expireTokens(userId);
-                var tokenOpt = this.tokenService.createNewToken(email, userId);
+                var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), email, userId);
                 if (tokenOpt.isEmpty()) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
                 }
