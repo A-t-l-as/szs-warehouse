@@ -139,21 +139,24 @@ public class AuthController {
             }
 
             if (!doesSessionExists) {
+                log.trace("/renew: not renenwing (session doesnt exsits), killing session");
                 this.sessionDie(userId);
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
             }
             if (!sessionValidationResult.IsIpValid) {
-                log.trace("/renew: ip is invalid");
+                log.trace("/renew: not renenwing (ip is invalid), killing session");
                 this.sessionDie(userId);
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
             }
 
             if (sessionValidationResult.IsExpired && !sessionValidationResult.IsSessionActive) {
+                log.trace("/renew: not renenwing (session is expired and isnt active anymore), killing session");
                 this.sessionDie(userId);
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
             }
 
             if (isJwtExpired && !sessionValidationResult.IsExpired && sessionValidationResult.IsSessionActive) {
+                log.trace("/renew: renenwing the token (token is expired, session isnt expired, session is active)");
                 var tokenOpt = this.tokenService.updateToken(token, email, userId);
                 if (tokenOpt.isEmpty()) {
                     throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
@@ -162,6 +165,7 @@ public class AuthController {
             }
 
             if (isJwtExpired && sessionValidationResult.IsExpired && sessionValidationResult.IsWithinTheOneDay && sessionValidationResult.IsSessionActive) {
+                log.trace("/renew: renenwing the token (token is expired, session is expired, session is within one day, session is active)");
                 this.tokenService.expireTokens(userId);
                 var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), email, userId);
                 if (tokenOpt.isEmpty()) {
@@ -171,9 +175,9 @@ public class AuthController {
             }
 
             log.trace("/rernew: not renewed");
-            log.trace("/rernew: " + !isJwtExpired);
-            log.trace("/rernew: " + !sessionValidationResult.IsExpired);
-            log.trace("/rernew: " + sessionValidationResult.IsSessionActive);
+            log.trace("/rernew: debug: " + !isJwtExpired);
+            log.trace("/rernew: debug: " + !sessionValidationResult.IsExpired);
+            log.trace("/rernew: debug: " + sessionValidationResult.IsSessionActive);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
         } catch (ResponseStatusException e) {
             throw e;

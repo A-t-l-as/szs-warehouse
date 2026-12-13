@@ -66,20 +66,20 @@ public class AuthFilter extends OncePerRequestFilter {
         }
 
         if (!doesSessionExists) {
-            log.trace("authfilter: session doesnt exsits");
+            log.trace("authfilter: session doesnt exsits, killing session");
             this.sessionDie(userId);
             this.setResponseUnauthorized(response);
             return;
         }
         if (!sessionValidationResult.IsIpValid) {
-            log.trace("authfilter: ip is invalid");
+            log.trace("authfilter: ip is invalid, killing session");
             this.sessionDie(userId);
             this.setResponseUnauthorized(response);
             return;
         }
 
         if (!sessionValidationResult.IsSessionActive) {
-            log.trace("authfilter: session isnt active");
+            log.trace("authfilter: session isnt active, killing session");
             this.sessionDie(userId);
             this.setResponseUnauthorized(response);
             return;
@@ -92,9 +92,9 @@ public class AuthFilter extends OncePerRequestFilter {
         }
 
         log.trace("authfilter: not passed, jwt expired or sesion is expired or session isnt active");
-        log.trace("authfilter: " + !isJwtExpired);
-        log.trace("authfilter: " + !sessionValidationResult.IsExpired);
-        log.trace("authfilter: " + sessionValidationResult.IsSessionActive);
+        log.trace("authfilter: debug: " + !isJwtExpired);
+        log.trace("authfilter: debug: " + !sessionValidationResult.IsExpired);
+        log.trace("authfilter: debug: " + sessionValidationResult.IsSessionActive);
         this.setResponseUnauthorized(response);
     }
 
