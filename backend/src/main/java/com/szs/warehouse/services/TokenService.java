@@ -137,6 +137,7 @@ public class TokenService {
         result.IsExpired            = (new Date(now)).after(Date.from(((OffsetDateTime)session.get("expire_date")).toInstant()));
         // TODO: implement IsWithinTheOneDay check
         result.IsWithinTheOneDay    = false; //(new Date(now)).after((Date)session.get("expire_date"));
+        result.IsIpValid            = ((String)session.get("ip_address")).equals(ipAddr);
 
         return Optional.of(result);
     }

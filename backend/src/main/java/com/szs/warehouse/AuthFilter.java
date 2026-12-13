@@ -72,7 +72,7 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
         if (!sessionValidationResult.IsIpValid) {
-            log.trace("authfilter: jwt is invalid");
+            log.trace("authfilter: ip is invalid");
             this.sessionDie(userId);
             this.setResponseUnauthorized(response);
             return;
