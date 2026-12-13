@@ -1,7 +1,8 @@
 CREATE TABLE tokens (
   id_token           INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   token              VARCHAR(255)   NOT NULL,
-  expire_date        DATE           NOT NULL,
+  expire_date        TIMESTAMPTZ    NOT NULL,
+  create_date        TIMESTAMPTZ    NOT NULL,
   id_pracownika      INTEGER        REFERENCES pracownicy(id_pracownika) NOT NULL,
   status             INTEGER        DEFAULT 2 NOT NULL,
 
