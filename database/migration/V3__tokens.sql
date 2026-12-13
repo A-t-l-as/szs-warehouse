@@ -1,8 +1,9 @@
 CREATE TABLE tokens (
   id_token           INTEGER        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   token              VARCHAR(255)   NOT NULL,
-  id_pracownika      INTEGER        REFERENCES pracownicy(id_pracownika),
-  status             INTEGER        DEFAULT 1 NOT NULL,
+  expire_date        DATE           NOT NULL,
+  id_pracownika      INTEGER        REFERENCES pracownicy(id_pracownika) NOT NULL,
+  status             INTEGER        DEFAULT 2 NOT NULL,
 
   CONSTRAINT chk_tokens_status CHECK (status IN (1, 2))
 );
