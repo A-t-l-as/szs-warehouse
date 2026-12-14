@@ -17,12 +17,16 @@ jobs:
 
       - name: Check services are still running
         run: |
-          composefile=./build/docker/compose.yaml
-          sleep 30
-          docker compose -f "$composefile" ps -a
-          expected=$(docker compose -f "$composefile" config --services | sort)
-          running=$(docker compose -f "$composefile" ps --services --status running | sort)
-          if [ "$expected" != "$running" ]; then
-            docker compose -f "$composefile" logs
+          f=./build/docker/compose.yaml
+          sleep 10
+          docker compose -f "$f" ps -a
+
+          # flyway is one-off: it must have exited successfully
+          code=$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose -f "$f" ps -aq flyway)")
+          expected=$(docker compose -f "$f" config --services | grep -vx flyway | sort)
+          running=$(docker compose -f "$f" ps --services --status running | sort)
+
+          if [ "$code" != "0" ] || [ "$expected" != "$running" ]; then
+            docker compose -f "$f" logs
             exit 1
           fi
