@@ -139,13 +139,14 @@
                  <version>3.21.10</version>
                 
                  <!-- The plugin should hook into the generate goal -->
-                 <executions>
-                   <execution>
-                     <goals>
-                       <goal>generate</goal>
-                     </goals>
-                   </execution>
-                 </executions>
+				<executions>
+  					<execution>
+    					<?m2e ignore?>
+    					<goals>
+      						<goal>generate</goal>
+    					</goals>
+  					</execution>
+				</executions>
                 
                  <!-- Manage the plugin's dependency. In this example, we'll use a PostgreSQL database -->
                  <dependencies>
@@ -179,6 +180,10 @@
                          -->
                        <inputSchema>public</inputSchema>
                      </database>
+                     <generate>
+                     	<pojos>true</pojos>
+                     	<javaTimeTypes>true</javaTimeTypes>
+                     </generate>
                      <target>
                        <packageName>com.szs.db</packageName>
                        <directory>target/generated-sources/jooq</directory>
@@ -186,6 +191,24 @@
                    </generator>
                 </configuration>
             </plugin>
+            <plugin>
+  				<groupId>org.codehaus.mojo</groupId>
+  				<artifactId>build-helper-maven-plugin</artifactId>
+  				<executions>
+    				<execution>
+      					<id>add-jooq-sources</id>
+      					<phase>generate-sources</phase>
+      					<goals>
+        					<goal>add-source</goal>
+      					</goals>
+      					<configuration>
+        					<sources>
+          						<source>${project.build.directory}/generated-sources/jooq</source>
+        					</sources>
+      					</configuration>
+    				</execution>
+  				</executions>
+			</plugin>
 		</plugins>
 	</build>
 
