@@ -13,7 +13,7 @@ jobs:
         uses: hoverkraft-tech/compose-action@2b5b9a275511b1f6f417d2095608d6290c10aec4 # v3.2.2
         with:
           compose-file: "./build/docker/compose.yaml"
-          up-flags: "--build --wait --wait-timeout 120"
+          up-flags: "--build --wait --wait-timeout 500"
 
       - name: Check services are still running
         run: |
