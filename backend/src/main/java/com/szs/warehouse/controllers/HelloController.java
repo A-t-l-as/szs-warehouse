@@ -6,6 +6,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.szs.warehouse.services.TokenService;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 @Configuration
 class InnerApplication implements ApplicationListener<WebServerInitializedEvent> {
     static int port;
@@ -18,6 +22,11 @@ class InnerApplication implements ApplicationListener<WebServerInitializedEvent>
 
 @RestController
 public class HelloController {
+    private final TokenService tokenService;
+
+    public HelloController(TokenService tokenService) {
+        this.tokenService = tokenService;
+    }
 
     @GetMapping("/hi")
     public String helloWorld() {
@@ -25,7 +34,10 @@ public class HelloController {
     }
 
     @GetMapping("/user/hi")
-    public String helloUser() {
-        return "Welcome to user from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
+    public String helloUser(HttpServletRequest request) {
+        return "Welcome to "
+                + this.tokenService.getClaims(request.getHeader("Authorization").substring("Bearer ".length()))
+                        .getSubject()
+                + " from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
     }
 }

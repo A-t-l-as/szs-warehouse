@@ -1,5 +1,6 @@
 package com.szs.warehouse.services;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -135,8 +136,7 @@ public class TokenService {
 
         result.IsSessionActive      = ((Integer)session.get("status")).equals(1);
         result.IsExpired            = (new Date(now)).after(Date.from(((OffsetDateTime)session.get("expire_date")).toInstant()));
-        // TODO: implement IsWithinTheOneDay check
-        result.IsWithinTheOneDay    = false; //(new Date(now)).after((Date)session.get("expire_date"));
+        result.IsWithinTheOneDay    = now - ((OffsetDateTime)session.get("create_date")).toInstant().toEpochMilli() <= TimeUnit.DAYS.toMillis(1);
         result.IsIpValid            = ((String)session.get("ip_address")).equals(ipAddr);
 
         return Optional.of(result);
