@@ -21,7 +21,7 @@ import com.szs.warehouse.requests.RegisterRequest;
 @Service
 public class AuthService {
     private final   int     iterations                                  = 2;
-    private final   int     memLimit                                    = 66536;
+    private final   int     memLimit                                    = 65536;
     private final   int     parallelism                                 = 1;
     private final   int     databasePassHashBase64Len                   = 252;
     private final   int     databasePassEncodedHashBufferStorageLen     = (this.databasePassHashBase64Len * 3) / 4;

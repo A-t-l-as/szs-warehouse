@@ -98,7 +98,7 @@ services:
       traefik.http.routers.backend-login.service: backend
       traefik.http.routers.backend-login.middlewares: login-limit,strip-api
 
-      traefik.http.middlewares.login-limit.ratelimit.average: 5
+      traefik.http.middlewares.login-limit.ratelimit.average: 15
       traefik.http.middlewares.login-limit.ratelimit.period: 1m
       traefik.http.middlewares.login-limit.ratelimit.burst: 5
 
