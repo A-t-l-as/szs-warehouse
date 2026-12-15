@@ -16,11 +16,11 @@ public class PracownicyRepository {
         this.ctx = ctx;
     }
 
-    public Optional<Record> FindWorkerByEmail(String email) {
+    public Optional<Record> findWorkerByEmail(String email) {
         return this.ctx.selectFrom("pracownicy").where("pracownicy.email = ?", email).fetchOptional();
     }
 
-    public Optional<Record> InsertNewWorker(String imie, String nazwisko, String pesel, LocalDate data_urodzenia, String adres,
+    public Optional<Record> insertNewWorker(String imie, String nazwisko, String pesel, LocalDate data_urodzenia, String adres,
             String telefon, String email, String haslo_hash, byte[] haslo_salt, Integer status) {
          boolean isInserted = ctx.insertInto(DSL.table("pracownicy"), DSL.field("imie"), DSL.field("nazwisko"), DSL.field("pesel"),
                 DSL.field("data_urodzenia"), DSL.field("adres"), DSL.field("telefon"), DSL.field("email"),

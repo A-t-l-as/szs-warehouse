@@ -11,7 +11,6 @@ import org.bouncycastle.crypto.params.Argon2Parameters;
 import org.jooq.Record;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +35,7 @@ public class AuthService {
     }
 
     public boolean isRegistered(String email) {
-        return authRepository.FindWorkerByEmail(email).isPresent();
+        return authRepository.findWorkerByEmail(email).isPresent();
     }
     
     @Transactional 
@@ -49,13 +48,13 @@ public class AuthService {
         log.trace("hashed password and length [" + result + ", " + result.length + " ]");
 
         final String encodedPassword = Base64.getEncoder().encodeToString(result);
-        return authRepository.InsertNewWorker(newUser.imie, newUser.nazwisko, newUser.pesel, newUser.dataUrodzenia,
+        return authRepository.insertNewWorker(newUser.imie, newUser.nazwisko, newUser.pesel, newUser.dataUrodzenia,
                 newUser.adres, newUser.telefon, newUser.email, encodedPassword, salt, 1);
     }
 
     @Transactional 
     public Optional<Record> login(LoginRequest loginData) {
-        var     userOpt = authRepository.FindWorkerByEmail(loginData.email);
+        var     userOpt = authRepository.findWorkerByEmail(loginData.email);
         byte[]  result  = new byte[this.databasePassEncodedHashBufferStorageLen];
 
         Record user; 
