@@ -96,6 +96,35 @@ public class AuthController {
         }
     }
 
+    @Transactional 
+    @PostMapping("/logout")
+    public String logout(@RequestBody LoginRequest loginData, HttpServletRequest request) {
+        try {
+            log.trace("/login: " + "normalizing email");
+            loginData.email = loginData.email.toUpperCase();
+            log.trace("/login: " + "email is normalized");
+
+            var userInDatabaseOptional = this.authService.login(loginData);
+            if (userInDatabaseOptional.isEmpty()) {
+                log.debug("/login: " + "failde to login");
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Login falied");
+            }
+            var userInDatabase = userInDatabaseOptional.get();
+            log.trace("/login: " + "logged in");
+
+            if (!this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")))) {
+                log.debug("/login: " + "failde to expire tokens");
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
+            }
+            return "OK";
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("/login: " + e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+        }
+    }
+
     @PostMapping("/renew")
     public String renew(HttpServletRequest request) {
         try {
