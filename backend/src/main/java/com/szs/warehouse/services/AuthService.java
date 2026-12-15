@@ -46,9 +46,9 @@ public class AuthService {
                 byte[]  result                  = new byte[this.databasePassEncodedHashBufferStorageLen];
 
         argon2BytesGenerator.generateBytes(newUser.haslo.getBytes(StandardCharsets.UTF_8), result, 0, result.length);
-        final String encodedPassword = Base64.getEncoder().encodeToString(result);
-        log.trace("hashed password and length [" + encodedPassword + ", " + encodedPassword.length() + " ]");
+        log.trace("hashed password and length [" + result + ", " + result.length + " ]");
 
+        final String encodedPassword = Base64.getEncoder().encodeToString(result);
         return authRepository.InsertNewWorker(newUser.imie, newUser.nazwisko, newUser.pesel, newUser.dataUrodzenia,
                 newUser.adres, newUser.telefon, newUser.email, encodedPassword, salt, 1);
     }
@@ -72,8 +72,8 @@ public class AuthService {
                 ? this.createArgonGenerator(((byte[]) user.get("haslo_salt")))
                 : this.createArgonGenerator(this.generateSalt16Byte());
 
-
         generator.generateBytes(loginData.haslo.getBytes(StandardCharsets.UTF_8), result, 0, result.length);
+        log.trace("hashed password and length [" + result + ", " + result.length + " ]");
 
         if (MessageDigest.isEqual(result, pass_hash)) {
             return Optional.of(user);
