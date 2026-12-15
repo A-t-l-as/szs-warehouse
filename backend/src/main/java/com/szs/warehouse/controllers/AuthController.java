@@ -78,14 +78,14 @@ public class AuthController {
             var userInDatabase = userInDatabaseOptional.get();
             log.trace("/login: " + "logged in");
 
-            if (!this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")))) {
-                log.debug("/login: " + "failde to expire tokens");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
-            }
-            var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), ((String)userInDatabase.get("email")), ((Integer)userInDatabase.get("id_pracownika")));
+            this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")));
+
+            var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(),
+                    ((String) userInDatabase.get("email")), ((Integer) userInDatabase.get("id_pracownika")));
             if (tokenOpt.isEmpty()) {
                 log.debug("/login: " + "failde to create token");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't create the token");
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Logged in, but couldn't create the token");
             }
             return tokenOpt.get();
         } catch (ResponseStatusException e) {
