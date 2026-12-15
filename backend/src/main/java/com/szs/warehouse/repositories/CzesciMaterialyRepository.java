@@ -1,0 +1,86 @@
+package com.szs.warehouse.repositories;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Repository;
+
+import static com.szs.db.Tables.CZESCI_MATERIALY;
+import com.szs.db.tables.pojos.CzesciMaterialy;
+
+@Repository
+public class CzesciMaterialyRepository {
+	
+	private final DSLContext ctx;
+	
+	public CzesciMaterialyRepository(DSLContext ctx) {
+		this.ctx = ctx;
+	}
+	
+	
+	// C
+	public Integer insert(CzesciMaterialy cm) {
+		return this.ctx.insertInto(CZESCI_MATERIALY)
+				.set(CZESCI_MATERIALY.NR_KATALOGOWY, cm.getNrKatalogowy())
+				.set(CZESCI_MATERIALY.NAZWA, cm.getNazwa())
+				.set(CZESCI_MATERIALY.KATEGORIA, cm.getKategoria())
+				.set(CZESCI_MATERIALY.PRODUCENT, cm.getProducent())
+				.set(CZESCI_MATERIALY.LOKALIZACJA, cm.getLokalizacja())
+				.set(CZESCI_MATERIALY.ILOSC_AKTUALNA, cm.getIloscAktualna())
+				.set(CZESCI_MATERIALY.JEDNOSTKA_MIARY, cm.getJednostkaMiary())
+				.set(CZESCI_MATERIALY.POZIOM_MINIMALNY, cm.getPoziomMinimalny())
+				.set(CZESCI_MATERIALY.CENA_ZAKUPU, cm.getCenaZakupu())
+				.set(CZESCI_MATERIALY.CENA_SPRZEDAZY, cm.getCenaSprzedazy())
+				.set(CZESCI_MATERIALY.ID_DOSTAWCY, cm.getIdDostawcy())
+				.set(CZESCI_MATERIALY.STATUS, cm.getStatus())
+				.returning(CZESCI_MATERIALY.ID_CZESCI)
+				.fetchOne(CZESCI_MATERIALY.ID_CZESCI);
+	}
+	
+	
+	// R
+	public Optional<CzesciMaterialy> findById(Integer id) {
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(CZESCI_MATERIALY.ID_CZESCI.eq(id))
+				.fetchOptionalInto(CzesciMaterialy.class);
+	}
+	
+	public List<CzesciMaterialy> findAll() {
+		return this.ctx.selectFrom(CZESCI_MATERIALY).fetchInto(CzesciMaterialy.class);
+	}
+	
+	
+	// U
+	public boolean update(Integer id, CzesciMaterialy cm) {
+		return this.ctx.update(CZESCI_MATERIALY)
+				.set(CZESCI_MATERIALY.NR_KATALOGOWY, cm.getNrKatalogowy())
+				.set(CZESCI_MATERIALY.NAZWA, cm.getNazwa())
+				.set(CZESCI_MATERIALY.KATEGORIA, cm.getKategoria())
+				.set(CZESCI_MATERIALY.PRODUCENT, cm.getProducent())
+				.set(CZESCI_MATERIALY.LOKALIZACJA, cm.getLokalizacja())
+				.set(CZESCI_MATERIALY.ILOSC_AKTUALNA, cm.getIloscAktualna())
+				.set(CZESCI_MATERIALY.JEDNOSTKA_MIARY, cm.getJednostkaMiary())
+				.set(CZESCI_MATERIALY.POZIOM_MINIMALNY, cm.getPoziomMinimalny())
+				.set(CZESCI_MATERIALY.CENA_ZAKUPU, cm.getCenaZakupu())
+				.set(CZESCI_MATERIALY.CENA_SPRZEDAZY, cm.getCenaSprzedazy())
+				.set(CZESCI_MATERIALY.ID_DOSTAWCY, cm.getIdDostawcy())
+				.set(CZESCI_MATERIALY.STATUS, cm.getStatus())
+				.where(CZESCI_MATERIALY.ID_CZESCI.eq(id))
+				.execute() > 0;
+	}
+	
+	
+	// D
+	public boolean delete(Integer id) {
+		return this.ctx.deleteFrom(CZESCI_MATERIALY)
+				.where(CZESCI_MATERIALY.ID_CZESCI.eq(id))
+				.execute() > 0;
+	}
+	
+	
+	
+}
