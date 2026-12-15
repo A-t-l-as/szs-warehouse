@@ -54,7 +54,7 @@ INSERT INTO dzialy (id_dzialu, nazwa_dzialu, opis) OVERRIDING SYSTEM VALUE VALUE
 --  rola:   1=Magazynier, 2=Mechanik, 3=Kierownik, 4=Administrator
 --  status: 1=Nowy, 2=Aktywny, 3=Zawieszony, 4=Zwolniony
 --  haslo_hash / haslo_salt = Argon2id hasla "Haslo123!" z tymi samymi
---  parametrami co w AuthService (t=2, m=66536 KB, p=1, 189 bajtow).
+--  parametrami co w AuthService (t=2, m=65536 KB, p=1, 189 bajtow).
 -- ---------------------------------------------------------------------
 INSERT INTO pracownicy (
   id_pracownika, imie, nazwisko, pesel, data_urodzenia, adres, telefon, email,
@@ -62,43 +62,43 @@ INSERT INTO pracownicy (
   data_zatrudnienia, wymiar_etatu, data_rozwiazania, status
 ) OVERRIDING SYSTEM VALUE VALUES
   (1, 'Adam', 'Nowak', '85031412347', '1985-03-14',
-   'ul. Polna 12, 00-001 Warszawa', '+48 600 100 001', 'ADMIN@SZS.EXAMPLE.COM',
-   'NuCHAKoJ4q201wYxJjqmavDs4qfZaupwOibeEtxgNk8qe3TlzbatPwZV1dapKhUKdJQXybnaZLpV7wFInNlWSIUjh7fF7Umgi7L9X38mO+boZqR5V7065ycsTdD9f/uX5Ne7FCMgALpprQhRNTWRk4iwdFPz4OjdasUXFrrP/hBoTI206QP8EQ4LJ3QiogR9bvYq1tU5/cj3i027sGb1cpSvadOoSkPYQXSBkpk5CcsMOt16XEm4ObsaFaGz',
+   'ul. Polna 12, 00-001 Warszawa', '+48 600 100 001', 'admin@szs.example.com',
+   'vVJBJQrV2JrJXG34OdYnfkmbFTxCQ2QwNDzI3JiGw5bn6oA8TgPFRE7HTHackhfhtVUxpxRlJo4TKbD9QiVxQ1BiSG+srLgosqmoih51gqIoBMydX7I1LY6qNeLjrovVyxIC2q2wx8TWHjOI7XcQwp4OwTDBeboIyP5Dla+R7Lo9wPux63zSWP5Q31+YtRTKw+MjjZr/8nbPvN9zUHE7RvXbOXkkVmKPa6IBUbdwKjbDR67pynNzylwVmpQ3',
    '\x505ce37f7c97c4762d868f0fd2b294a1',
    4, 'PL61109010140000071219812874', 3, 'Administrator systemu',
    '2020-01-02', 1.00, NULL, 2),
 
   (2, 'Anna', 'Wisniewska', '79110256784', '1979-11-02',
-   'ul. Lipowa 5/3, 00-002 Warszawa', '+48 600 100 002', 'ANNA.KIEROWNIK@SZS.EXAMPLE.COM',
-   'Smbubrx2AuXRwzU+bLWv4ZZ8gw1RZK1qyjlB1qWn/lbvRBZbm7ElA/tkuK5wjW+uZLfiiBmHqyKhZSzREqskwgIJRdOe2Psr2du4ddFiK03HC8zm2iq9HxXaZz7giPPjpFedru374q97MdMgyvXbKGVmCzfXEhRa6kUSjqtLPFLqhaqK+gRnOfccLU+106YD+boz6VGDpLSjXnvaPScYSNNAVoxI4ZM38EJmczjWi1RBrE5p4seKKNt/Msao',
+   'ul. Lipowa 5/3, 00-002 Warszawa', '+48 600 100 002', 'anna.kierownik@szs.example.com',
+   'FdMuBCluTNkIsGRKG6tubIuexZ/1c5V67Z4BM+ZDtEMCso9zNV1Agy/Eb5fX45IgTR3zOEdCKKAwMYKQgy7wuhQKFPevu/6V488j7S3gjf2sYcuRNWhMoJhtSeGlltKEg/0JonE42Oqlg5Ls17pN293t0jXUERXzp5mqqPxVYUcV3D5RST3PETfHJL6+S0FDDovdNd787bt36PIZSQNKF2rNqIjK2SvP5sVYBNKCxaPuV7xgQjB5wwjQskzr',
    '\xeb7a4463e7957d7ea81ecb6f73030a62',
    3, 'PL27114020040000300201355387', 1, 'Kierownik magazynu',
    '2018-05-15', 1.00, NULL, 2),
 
   (3, 'Piotr', 'Zielinski', '92062143216', '1992-06-21',
-   'ul. Klonowa 8, 00-003 Warszawa', '+48 600 100 003', 'PIOTR.MAGAZYN@SZS.EXAMPLE.COM',
-   '/ZwEX86o1/H8Wdw0lhvluzU81THfp8nPdZsG94MXGYlQ0F8+rXc/MSMQG0sx1cOPz9Ki+dSKagV/0HztCHDbl0lK/xOCsBnijB4/sUm8akC9WwBOYAJKwVt9i1DuM8A4rYJ0WQI9NNsIHYwLWepanU1dXwlPldLEmUgbMoGsJndHAfuqJDBY00a0CR4XmNFqC1UB7sUN6HtBiL7j6WMh0tu3DKBYf8sPDzlU6RRwYPjKlbnhAfiX88WZaANI',
+   'ul. Klonowa 8, 00-003 Warszawa', '+48 600 100 003', 'piotr.magazyn@szs.example.com',
+   'd7N6OcvmBGv56sHEGELHtGuurwWYPmlES1btlsbnA8E6sDb+bt/bgxXBzErSMNxBO5KvMYIRwMYUqDFINzextUNQmvbsNjtnalftcHhXj0wNyzITisM+KN2XT2q6XtsLfhSQOzMyEb9q7pU49j3srTxTzbP70E6OMDqegjOS1uFzmVwpDfnA68psqTvJ3mOnVaeQXcScxagkF32IeBk5iCMP7KZs2hDUnWd/3KFE0aAFq2rD+C9Sg1RJFgIy',
    '\x2e740ce029ed910b00520b51d4ebd2db',
    1, NULL, 1, 'Magazynier',
    '2021-09-01', 1.00, NULL, 2),
 
   (4, 'Ewa', 'Kaminska', '01210924687', '2001-01-09',
-   'ul. Brzozowa 21, 00-004 Warszawa', '+48 600 100 004', 'EWA.MAGAZYN@SZS.EXAMPLE.COM',
-   'gBfwbF+P7M460C8xRI9uVHetQATObdCBoZaNRH1zSw42kySQaUutAnBrQO0mtqXcl9TlBi9+ExcAoLiY22BisQac2WFvGIuZ+eQUh1mpUMLVOaUpxwjPTYxh+cPw/6EYORzDNzjRM0fRlHQ/4ShiUu/2da/61kWA1q4jltINJSf1hiEvHDzceBUgD7qWB+DiePLGeKHVHLUJbt/Fsi0AZObWdXmbE2v8abvXpCvOIfkVoXKldxSnS3E45ss3',
+   'ul. Brzozowa 21, 00-004 Warszawa', '+48 600 100 004', 'ewa.magazyn@szs.example.com',
+   'GtZ/wbN03LhZJbsTLC8H/JFo14+Ot8C8OQSID8EGa0A/JzCjDRR3NinMaHX5nzuFT8XjRYFY98cvAqMb9OOznjCyNkadk1/j6HyBje98Ic4e9ZRqkG3OB80xP1vO2RV4tE/CvgUEiYxdDAvn3EGhbI0616c1Gzf1+loZ/JL6mwiU6Y2ah9W8iesVB7/8AaLQ+QXpoNzqtTxpMlFUmWh128gANZqcmhOLRpK/9JPJdRjNAolZnU2pX4t5SINF',
    '\xd343cf16423473dc0e2477bc44010e5e',
    1, NULL, 1, 'Magazynier',
    '2024-03-01', 0.50, NULL, 2),
 
   (5, 'Marek', 'Lewandowski', '88083013573', '1988-08-30',
-   'ul. Debowa 3, 00-005 Warszawa', '+48 600 100 005', 'MAREK.MECHANIK@SZS.EXAMPLE.COM',
-   '291W7crssRo8eMsWqs6FyYVWLvo9nbUYJ3AXH3CnE05/H0dsaCxC3AmpsWVaGF43Nq63Q77CtgZlLj9LUN+SLkdWeOER8NA5iQveXZu70LnOI/ZwBfcYfl9Pxm7xQpgPu2+Zqi0ZX0X7o4pBpHMrdpIWKEBIoQCLQBJypxXDiwSTCLovQiBVjVT4ZZnMxzynYiEXyYFLhLCAM+lYAb/QRLSL+O0owlkRVbcl4ugT7r05WG9hpBA+PQR5efCI',
+   'ul. Debowa 3, 00-005 Warszawa', '+48 600 100 005', 'marek.mechanik@szs.example.com',
+   'KR5d9XAbxP+2t+rUevjOZtJBn9sNQrB742PtS4r1y3NjkJyETDTZS98XFpRRXuKkrI6ze/d672um+MKYqEqmm6r+YElW/ugjjM+aHFx83sdRRNjmGAKKU1SAYVtgJ4wjWscBCr8+Vwq9hK/6sx6F8QvuW6tM0B6dYM1fUKhZaAa9qlJscOO11jghzhaRubBX1Dy2sufJD2v7Z4hL3QjaNmTQv3fwjcrgP6i0jV9uqs4ZERvLA5iCPd9GziBe',
    '\x6455f5b2011f8736e08a5d506203b43e',
    2, NULL, 2, 'Mechanik samochodowy',
    '2019-02-11', 1.00, NULL, 2),
 
   (6, 'Tomasz', 'Wojcik', '95041797538', '1995-04-17',
-   'ul. Sosnowa 14, 00-006 Warszawa', '+48 600 100 006', 'TOMASZ.MECHANIK@SZS.EXAMPLE.COM',
-   'E8xElh2c/NDhiQSZn3kv/WiIrOw1nU81HRMdEedsG/NX0odlGxatR/6x78wsEN5NPvdEdjvZYJdcFhPvbiQ4UKeCQphLUDD4SBIhN66k22EK7b8EiODhbLpLs5BeniZ7of/JUYkRjAd6fvg8RFHVS1W3COIzHYopA3Q0T6XblkCrYlF6Q6jIITqwOzb1L0U30MZHj7LFfXOxH5zUFZ6hURM5kncbiv0J2OTlYDcVTPLlWdVppiaHV7Uvbwsc',
+   'ul. Sosnowa 14, 00-006 Warszawa', '+48 600 100 006', 'tomasz.mechanik@szs.example.com',
+   'j3jjcXStj3aVR58w6YIGq/WYmnfc4FFcgjlDEN9+KGBPnfTzEWV61cfO4MqH0HNpcm4LjjzxA3AU6J3US105bhjneepu21TtQJdyG6zf1B1NnB8174Tf9/uDnteJpATm4m2pDoHbtWXrKoCUhRuWetYpeWoK4jGhqhbFfziGJiGfuvnaB8JoWCHsLCM4FjEZ+oda+G02bZo10BCj2S0ZCU3Re250pqel9LbVkqDsHBaMx4/7NyckH9Gj4Z4d',
    '\xeb90e3a6f12b7991a23476be6f8bf730',
    2, NULL, 2, 'Mechanik samochodowy',
    '2022-07-04', 1.00, NULL, 2);
