@@ -149,7 +149,7 @@ public class TokenService {
 
     @Transactional
     public boolean deleteTokens(int userId) {
-        return this.tokenRepository.expireTokens(userId);
+        return this.tokenRepository.deleteTokens(userId);
     }
 }
 
