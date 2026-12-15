@@ -1,6 +1,7 @@
 package com.szs.warehouse.services;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Optional;
@@ -10,6 +11,7 @@ import org.bouncycastle.crypto.params.Argon2Parameters;
 import org.jooq.Record;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,22 +21,18 @@ import com.szs.warehouse.requests.RegisterRequest;
 
 @Service
 public class AuthService {
-    private final   int       iterations  = 2;
-    private final   int       memLimit    = 66536;
-    private final   int       parallelism = 1;
-    private         byte[]    salt;
+    private final   int     iterations                                  = 2;
+    private final   int     memLimit                                    = 66536;
+    private final   int     parallelism                                 = 1;
+    private final   int     databasePassHashBase64Len                   = 252;
+    private final   int     databasePassEncodedHashBufferStorageLen     = (this.databasePassHashBase64Len * 3) / 4;
+
 
     private static  final   Logger                  log = LoggerFactory.getLogger(AuthService.class);
     private         final   PracownicyRepository    authRepository;
-    private                 Argon2BytesGenerator    argon2BytesGenerator;
 
     public AuthService(PracownicyRepository repository) {
         this.authRepository = repository;
-
-        if (this.argon2BytesGenerator == null) {
-            this.salt                   = generateSalt16Byte();
-            this.argon2BytesGenerator   = createArgon(this.salt);
-        }
     }
 
     public boolean isRegistered(String email) {
@@ -43,10 +41,11 @@ public class AuthService {
     
     @Transactional 
     public Optional<Record> register(RegisterRequest newUser) {
-        final int databasePassHashStorgeLen = 252;
-        byte[] result = new byte[(databasePassHashStorgeLen * 3) / 4];
+        final   var     salt                    = this.generateSalt16Byte();
+        final   var     argon2BytesGenerator    = this.createArgonGenerator(salt);
+                byte[]  result                  = new byte[this.databasePassEncodedHashBufferStorageLen];
+
         argon2BytesGenerator.generateBytes(newUser.haslo.getBytes(StandardCharsets.UTF_8), result, 0, result.length);
-        
         final String encodedPassword = Base64.getEncoder().encodeToString(result);
         log.trace("hashed password and length [" + encodedPassword + ", " + encodedPassword.length() + " ]");
 
@@ -56,24 +55,31 @@ public class AuthService {
 
     @Transactional 
     public Optional<Record> login(LoginRequest loginData) {
-        var userOpt = authRepository.FindWorkerByEmail(loginData.email);
-        if (userOpt.isEmpty()) {
-            return Optional.empty();
-        }
-        Record user = userOpt.get(); 
+        var     userOpt = authRepository.FindWorkerByEmail(loginData.email);
+        byte[]  result  = new byte[this.databasePassEncodedHashBufferStorageLen];
 
-        var generator = createArgon(((byte[])user.get("haslo_salt")));
-        final int databasePassHashStorgeLen = 252;
-        byte[] result = new byte[(databasePassHashStorgeLen * 3) / 4];
+        Record user; 
+        byte[] pass_hash;
+        if (userOpt.isPresent()) {
+            user        = userOpt.get();
+            pass_hash   = Base64.getDecoder().decode(((String) user.get("haslo_hash")));
+        } else {
+            user        = null;
+            pass_hash   = null;
+        }
+
+        var generator = (user != null)
+                ? this.createArgonGenerator(((byte[]) user.get("haslo_salt")))
+                : this.createArgonGenerator(this.generateSalt16Byte());
+
+
         generator.generateBytes(loginData.haslo.getBytes(StandardCharsets.UTF_8), result, 0, result.length);
-        
-        final String encodedPassword = Base64.getEncoder().encodeToString(result);
-        log.trace("hashed password and length [" + encodedPassword + ", " + encodedPassword.length() + " ]");
-        if (!encodedPassword.equals(((String)user.get("haslo_hash")))) {
+
+        if (MessageDigest.isEqual(result, pass_hash)) {
+            return Optional.of(user);
+        } else {
             return Optional.empty();
         }
-
-        return Optional.of(user);
     }
 
     private byte[] generateSalt16Byte() {
@@ -84,7 +90,7 @@ public class AuthService {
         return salt;
     }
 
-    private Argon2BytesGenerator createArgon(byte[] salt) {
+    private Argon2BytesGenerator createArgonGenerator(byte[] salt) {
         var result = new Argon2BytesGenerator();
 
         Argon2Parameters.Builder builder = new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
@@ -98,5 +104,3 @@ public class AuthService {
         return result;
     }
 }
-
-
