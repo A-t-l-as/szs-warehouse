@@ -49,9 +49,24 @@ public class CzesciMaterialyRepository {
 				.fetchOptionalInto(CzesciMaterialy.class);
 	}
 	
+	public Optional<CzesciMaterialy> findByNrKatalogowy(String nrKatalogowy) {
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(CZESCI_MATERIALY.NR_KATALOGOWY.eq(nrKatalogowy))
+				.fetchOptionalInto(CzesciMaterialy.class);
+	}
+	
+	public List<CzesciMaterialy> searchByNrKatalogowy(String nrKatalogowy) {
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(CZESCI_MATERIALY.NR_KATALOGOWY.startsWithIgnoreCase(nrKatalogowy))
+				.fetchInto(CzesciMaterialy.class);
+				
+	}
+	
 	public List<CzesciMaterialy> findAll() {
 		return this.ctx.selectFrom(CZESCI_MATERIALY).fetchInto(CzesciMaterialy.class);
 	}
+	
+	
 	
 	
 	// U

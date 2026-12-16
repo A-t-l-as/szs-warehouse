@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.szs.db.tables.pojos.CzesciMaterialy;
 import com.szs.warehouse.repositories.CzesciMaterialyRepository;
 
+import com.szs.warehouse.exceptions.CzesciMaterialyException;
 
 @Service
 public class CzesciMaterialyService {
@@ -20,6 +21,26 @@ public class CzesciMaterialyService {
 	
 	public List<CzesciMaterialy> getAll() {
 		return this.cmRepository.findAll();
+	}
+	
+	
+	public CzesciMaterialy getById(Integer id) {
+		return 
+		this.cmRepository
+		.findById(id)
+		.orElseThrow( () -> new CzesciMaterialyException(id) );
+	}
+	
+	
+	public CzesciMaterialy getByNrKatalogowy(String nrKatalogowy) {
+		return this.cmRepository
+				.findByNrKatalogowy(nrKatalogowy)
+				.orElseThrow( () -> CzesciMaterialyException.createCMEForNrKatalogowy(nrKatalogowy) );
+	}
+	
+	public List<CzesciMaterialy> searchByNrKatalogowy(String nrKatalogowy) {
+		return this.cmRepository
+				.searchByNrKatalogowy(nrKatalogowy);
 	}
 	
 	
