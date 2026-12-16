@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.szs.db.tables.pojos.CzesciMaterialy;
 import com.szs.warehouse.services.CzesciMaterialyService;
 
+
 @RestController
 @RequestMapping("/czesci")
 public class CzesciMaterialyController {
@@ -42,6 +43,23 @@ public class CzesciMaterialyController {
 	}
 	
 	
+	@GetMapping("/read/search-by/nazwa/{nazwa}")
+	public List<CzesciMaterialy> searchByNazwa(@PathVariable String nazwa){
+		return this.searchByString("nazwa", nazwa);
+	}
 	
+	
+	@GetMapping("/read/search-by/string/{fieldName}/{str}")
+	public List<CzesciMaterialy> searchByString(@PathVariable String fieldName, @PathVariable String str){
+		final String fixedFieldName = fieldName.replace('-', '_');
+		return this.cmService.searchByString(fixedFieldName, str);
+	}
+	
+	
+	@GetMapping("/read/search-by/integer/{fieldName}/{val}")
+	public List<CzesciMaterialy> searchByString(@PathVariable String fieldName, @PathVariable Integer val){
+		final String fixedFieldName = fieldName.replace('-', '_');
+		return this.cmService.searchByInteger(fixedFieldName, val);
+	}
 	
 }

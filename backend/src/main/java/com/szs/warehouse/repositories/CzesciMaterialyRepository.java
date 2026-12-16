@@ -5,12 +5,15 @@ import java.util.List;
 import java.util.Optional;
 
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.TableField;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 import static com.szs.db.Tables.CZESCI_MATERIALY;
 import com.szs.db.tables.pojos.CzesciMaterialy;
+import com.szs.db.tables.records.CzesciMaterialyRecord;
 
 @Repository
 public class CzesciMaterialyRepository {
@@ -61,6 +64,26 @@ public class CzesciMaterialyRepository {
 				.fetchInto(CzesciMaterialy.class);
 				
 	}
+
+	public List<CzesciMaterialy> searchByString(String fieldName, String str) {
+		
+		final Field<String> fs = CZESCI_MATERIALY.field(fieldName, String.class);
+		
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(fs.startsWithIgnoreCase(str))
+				.fetchInto(CzesciMaterialy.class);
+	}
+	
+	
+	public List<CzesciMaterialy> searchByInteger(String fieldName, Integer val) {
+		
+		final Field<Integer> fi = CZESCI_MATERIALY.field(fieldName, Integer.class);
+		
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(fi.eq(val))
+				.fetchInto(CzesciMaterialy.class);
+	}
+	
 	
 	public List<CzesciMaterialy> findAll() {
 		return this.ctx.selectFrom(CZESCI_MATERIALY).fetchInto(CzesciMaterialy.class);

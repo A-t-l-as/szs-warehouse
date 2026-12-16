@@ -42,6 +42,18 @@ public class CzesciMaterialyService {
 		return this.cmRepository
 				.searchByNrKatalogowy(nrKatalogowy);
 	}
+
+	
+	public List<CzesciMaterialy> searchByString(String field, String str) {
+		return this.cmRepository
+				.searchByString(field, str);
+	}
+	
+	public List<CzesciMaterialy> searchByInteger(String field, Integer val) {
+		return this.cmRepository
+				.searchByInteger(field, val);
+	}
+	
 	
 	
 }
