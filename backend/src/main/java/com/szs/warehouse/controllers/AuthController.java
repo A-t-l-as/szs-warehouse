@@ -78,10 +78,10 @@ public class AuthController {
             var userInDatabase = userInDatabaseOptional.get();
             log.trace("/login: " + "logged in");
 
-            this.sessionDie(((int)userInDatabase.get("id_pracownika")));
+            this.tokenService.expireTokens(((int)userInDatabase.get("employee_id")));
 
             var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(),
-                    ((String) userInDatabase.get("email")), ((Integer) userInDatabase.get("id_pracownika")));
+                    ((String) userInDatabase.get("email")), ((Integer) userInDatabase.get("employee_id")));
             if (tokenOpt.isEmpty()) {
                 log.debug("/login: " + "failed to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
