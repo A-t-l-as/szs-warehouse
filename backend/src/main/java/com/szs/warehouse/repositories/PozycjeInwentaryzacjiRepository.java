@@ -39,7 +39,7 @@ public class PozycjeInwentaryzacjiRepository {
 	// R
 	public Optional<PozycjeInwentaryzacji> findById(Integer id) {
 		return this.ctx.selectFrom(POZYCJE_INWENTARYZACJI)
-				.where(POZYCJE_INWENTARYZACJI.ID_INWENTARYZACJI.eq(id))
+				.where(POZYCJE_INWENTARYZACJI.ID_POZ_INW.eq(id))
 				.fetchOptionalInto(PozycjeInwentaryzacji.class);
 	}
 	
