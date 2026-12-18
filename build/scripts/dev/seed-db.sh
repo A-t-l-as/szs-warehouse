@@ -40,4 +40,4 @@ fi
 
 docker compose exec -T db psql -U dev -d dev_db -v ON_ERROR_STOP=1 -q < "$SEED_FILE" > /dev/null
 
-echo "Dane testowe wgrane. Haslo dla kont testowych: Haslo123!"
+echo "Dane testowe wgrane. Haslo dla kont testowych: Password123!"

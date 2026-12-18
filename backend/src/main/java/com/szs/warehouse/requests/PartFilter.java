@@ -1,6 +1,6 @@
 package com.szs.warehouse.requests;
 
-public record CzesciFilter (
+public record PartFilter (
 	String search,
 	String category,
 	String manufacturer,
