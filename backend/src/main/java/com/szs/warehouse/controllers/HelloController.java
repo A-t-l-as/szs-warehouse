@@ -1,8 +1,11 @@
 package com.szs.warehouse.controllers;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,7 +25,8 @@ class InnerApplication implements ApplicationListener<WebServerInitializedEvent>
 
 @RestController
 public class HelloController {
-    private final TokenService tokenService;
+    private static  final Logger        log = LoggerFactory.getLogger(HelloController.class);
+    private         final TokenService  tokenService;
 
     public HelloController(TokenService tokenService) {
         this.tokenService = tokenService;
@@ -34,10 +38,11 @@ public class HelloController {
     }
 
     @GetMapping("/user/hi")
-    public String helloUser(HttpServletRequest request) {
+    public String helloUser(HttpServletRequest request, @AuthenticationPrincipal  Integer userId) {
+        log.trace("/user/hi");
         return "Welcome to "
-                + this.tokenService.getClaims(request.getHeader("Authorization").substring("Bearer ".length()))
+                + this.tokenService.getClaims(request.getHeader("Authorization").substring(TokenService.TOKEN_PREFIX.length()))
                         .getSubject()
-                + " from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
+                + " with id " + userId + " from spring boot framework!, listening on port: " + Integer.toString(InnerApplication.port);
     }
 }

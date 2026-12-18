@@ -29,8 +29,8 @@ public class AuthController {
     private final TokenService tokenService;
 
     public AuthController(AuthService authService, TokenService tokenService) {
-        this.authService = authService;
-        this.tokenService = tokenService;
+        this.authService    = authService;
+        this.tokenService   = tokenService;
     }
 
     @Transactional
@@ -46,8 +46,8 @@ public class AuthController {
             log.trace("/register: " + "registering");
             var newUserInDatabaseOptional = authService.register(newUser);
             if (newUserInDatabaseOptional.isEmpty()) {
-                log.debug("/register: " + "failde to register");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+                log.debug("/register: " + "failed to register");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't register");
             }
             return "OK";
         } catch (DuplicateKeyException e) {
@@ -72,18 +72,18 @@ public class AuthController {
 
             var userInDatabaseOptional = this.authService.login(loginData);
             if (userInDatabaseOptional.isEmpty()) {
-                log.debug("/login: " + "failde to login");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Login falied");
+                log.debug("/login: " + "failed to login");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Login failed");
             }
             var userInDatabase = userInDatabaseOptional.get();
             log.trace("/login: " + "logged in");
 
-            this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")));
+            this.sessionDie(((int)userInDatabase.get("id_pracownika")));
 
             var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(),
                     ((String) userInDatabase.get("email")), ((Integer) userInDatabase.get("id_pracownika")));
             if (tokenOpt.isEmpty()) {
-                log.debug("/login: " + "failde to create token");
+                log.debug("/login: " + "failed to create token");
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                         "Logged in, but couldn't create the token");
             }
@@ -92,7 +92,7 @@ public class AuthController {
             throw e;
         } catch (Exception e) {
             log.error("/login: " + e);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't login");
         }
     }
 
@@ -100,53 +100,44 @@ public class AuthController {
     @PostMapping("/logout")
     public String logout(@RequestBody LoginRequest loginData, HttpServletRequest request) {
         try {
-            log.trace("/login: " + "normalizing email");
-            loginData.email = loginData.email.toUpperCase();
-            log.trace("/login: " + "email is normalized");
+            final String    authHeader     = request.getHeader("Authorization");
+            final String    token          = authHeader.substring(TokenService.TOKEN_PREFIX.length());
+            final Integer   userId         = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
 
-            var userInDatabaseOptional = this.authService.login(loginData);
-            if (userInDatabaseOptional.isEmpty()) {
-                log.debug("/login: " + "failde to login");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Login falied");
-            }
-            var userInDatabase = userInDatabaseOptional.get();
-            log.trace("/login: " + "logged in");
-
-            if (!this.tokenService.expireTokens(((int)userInDatabase.get("id_pracownika")))) {
-                log.debug("/login: " + "failde to expire tokens");
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Logged in, but couldn't expire previous token");
+            if (!this.tokenService.expireTokens(userId)) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't logout");
             }
             return "OK";
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
-            log.error("/login: " + e);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+            log.error("/logout: " + e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't logout");
         }
     }
 
     @PostMapping("/renew")
     public String renew(HttpServletRequest request) {
         try {
-            final String tokenPrefix    = "Bearer ";
-                  String authHeader     = request.getHeader("Authorization");
+            final String authHeader     = request.getHeader("Authorization");
 
-            if (authHeader == null || !authHeader.startsWith(tokenPrefix)) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            if (authHeader == null || !authHeader.startsWith(TokenService.TOKEN_PREFIX)) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
             }
     
-            String  token               = authHeader.substring(tokenPrefix.length());
-            boolean isJwtValid          = this.tokenService.validateToken(token);
+            final String  token               = authHeader.substring(TokenService.TOKEN_PREFIX.length());
+            final boolean isJwtValid          = this.tokenService.validateToken(token);
             if (!isJwtValid) {
                 log.trace("/renew: jwt is invalid");
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
             }
 
+            final String  email               = this.tokenService.forceGetClaims(token).getSubject();
+            final Integer userId              = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
+            final boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
+            final String  userIpAddr          = request.getRemoteAddr();
+            final var     validationResultOpt = this.tokenService.validateSession(token, userId, userIpAddr);
 
-            String  email               = this.tokenService.forceGetClaims(token).getSubject();
-            Integer userId              = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
-            boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
-            var     validationResultOpt = this.tokenService.validateSession(token, userId, request.getRemoteAddr());
             boolean             doesSessionExists;
             ValidationResult    sessionValidationResult;
 
@@ -159,51 +150,53 @@ public class AuthController {
             }
 
             if (!doesSessionExists) {
-                log.trace("/renew: not renenwing (session doesnt exsits), killing session");
+                log.trace("/renew: not renewing (session doesn't exist), killing session");
                 this.sessionDie(userId);
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
             }
-            if (!sessionValidationResult.IsIpValid) {
-                log.trace("/renew: not renenwing (ip is invalid), killing session");
+            if (!sessionValidationResult.IsSubnetValid) {
+                log.trace("/renew: not renewing (ip is invalid), killing session");
                 this.sessionDie(userId);
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
             }
 
             if (sessionValidationResult.IsExpired && !sessionValidationResult.IsSessionActive) {
-                log.trace("/renew: not renenwing (session is expired and isnt active anymore), killing session");
+                log.trace("/renew: not renewing (session is expired and isn't active anymore), killing session");
                 this.sessionDie(userId);
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
             }
 
             if (isJwtExpired && !sessionValidationResult.IsExpired && sessionValidationResult.IsSessionActive) {
-                log.trace("/renew: renenwing the token (token is expired, session isnt expired, session is active)");
+                log.trace("/renew: renewing the token (token is expired, session isn't expired, session is active)");
                 var tokenOpt = this.tokenService.updateToken(token, email, userId);
                 if (tokenOpt.isEmpty()) {
-                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew failed");
                 }
                 return tokenOpt.get();
             }
 
-            if (isJwtExpired && sessionValidationResult.IsExpired && sessionValidationResult.IsWithinTheOneDay && sessionValidationResult.IsSessionActive) {
-                log.trace("/renew: renenwing the token (token is expired, session is expired, session is within one day, session is active)");
+            if (isJwtExpired && sessionValidationResult.IsIpValid && sessionValidationResult.IsExpired
+                    && sessionValidationResult.IsWithinTheOneDay && sessionValidationResult.IsSessionActive) {
+                log.trace(
+                        "/renew: renewing the token (token is expired, session is expired, session is within one day, session is active)");
                 this.tokenService.expireTokens(userId);
-                var tokenOpt = this.tokenService.createNewToken(request.getRemoteAddr(), email, userId);
+                var tokenOpt = this.tokenService.createNewToken(userIpAddr, email, userId);
                 if (tokenOpt.isEmpty()) {
-                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew falied");
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Renew failed");
                 }
                 return tokenOpt.get();
             }
 
-            log.trace("/rernew: not renewed");
-            log.trace("/rernew: debug: " + !isJwtExpired);
-            log.trace("/rernew: debug: " + !sessionValidationResult.IsExpired);
-            log.trace("/rernew: debug: " + sessionValidationResult.IsSessionActive);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew falied");
+            log.trace("/renew: not renewed");
+            log.trace("/renew: debug: " + !isJwtExpired);
+            log.trace("/renew: debug: " + !sessionValidationResult.IsExpired);
+            log.trace("/renew: debug: " + sessionValidationResult.IsSessionActive);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Renew failed");
         } catch (ResponseStatusException e) {
             throw e;
         } catch (Exception e) {
             log.error("/renew: " + e);
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't register");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Couldn't renew");
         }
     }
 

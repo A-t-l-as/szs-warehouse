@@ -10,8 +10,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 public class SecurityConfig {
-
     private final AuthFilter authFilter;
+
+    public static final String[] PUBLIC_ENDPOINTS = { "/auth/register", "/auth/login", "/auth/renew", "/hi" };
 
     public SecurityConfig(AuthFilter authFilter) {
         this.authFilter = authFilter;
@@ -21,12 +22,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/register").permitAll()
-                        .requestMatchers("/auth/login").permitAll()
-                        .requestMatchers("/auth/renew").permitAll()
-                        .requestMatchers("/**").permitAll() 
-                        .requestMatchers("/hi").permitAll() 
-                        .requestMatchers("/user/**").authenticated()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class);

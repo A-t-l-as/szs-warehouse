@@ -6,6 +6,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -13,6 +16,7 @@ import com.szs.warehouse.services.TokenService;
 import com.szs.warehouse.services.TokenService.ValidationResult;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class AuthFilter extends OncePerRequestFilter {
@@ -28,21 +32,22 @@ public class AuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         final String ipAddr         = request.getRemoteAddr();
-        final String tokenPrefix    = "Bearer ";
-              String requestURI     = request.getRequestURI();
-              String authHeader     = request.getHeader("Authorization");
+        final String requestURI     = request.getRequestURI();
+        final String authHeader     = request.getHeader("Authorization");
 
-        if (requestURI.equals("/auth/login") || requestURI.equals("/auth/renew") || requestURI.equals("/auth/register") || requestURI.equals("/hi")) {
-            chain.doFilter(request, response);
-            return;
+        for (var endpoint : SecurityConfig.PUBLIC_ENDPOINTS) {
+            if (requestURI.equals(endpoint)) {
+                chain.doFilter(request, response);
+                return;
+            }
         }
 
-        if (authHeader == null || !authHeader.startsWith(tokenPrefix)) {
+        if (authHeader == null || !authHeader.startsWith(TokenService.TOKEN_PREFIX)) {
             this.setResponseUnauthorized(response);
             return;
         }
     
-        String  token               = authHeader.substring(tokenPrefix.length());
+        String  token               = authHeader.substring(TokenService.TOKEN_PREFIX.length());
         boolean isJwtValid          = this.tokenService.validateToken(token);
         if (!isJwtValid) {
             log.trace("authfilter: jwt is invalid");
@@ -72,8 +77,7 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
         if (!sessionValidationResult.IsIpValid) {
-            log.trace("authfilter: ip is invalid, killing session");
-            this.sessionDie(userId);
+            log.trace("authfilter: ip is invalid");
             this.setResponseUnauthorized(response);
             return;
         }
@@ -85,8 +89,12 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        if (!isJwtExpired && !sessionValidationResult.IsExpired && sessionValidationResult.IsSessionActive) {
+        if (!isJwtExpired && sessionValidationResult.IsSubnetValid && !sessionValidationResult.IsExpired
+                && sessionValidationResult.IsSessionActive) {
             log.trace("authfilter: pass");
+            var auth = new UsernamePasswordAuthenticationToken(
+                    userId, null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+            SecurityContextHolder.getContext().setAuthentication(auth);
             chain.doFilter(request, response);
             return;
         }
