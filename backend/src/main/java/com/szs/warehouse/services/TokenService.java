@@ -1,6 +1,5 @@
 package com.szs.warehouse.services;
 
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.Optional;
@@ -26,11 +25,13 @@ public class TokenService {
     private final long            jwtExpirationTime;
     private final long            sessionExpirationTime;
 
+    static public String TOKEN_PREFIX = "Session-";
+ 
     public TokenService(@Value("${jwt.secret}") String secret, TokenRepository repository) {
         this.tokenRepository        = repository;
         this.secretKey              = Keys.hmacShaKeyFor(secret.getBytes());
-        this.jwtExpirationTime      = TimeUnit.MINUTES.toMillis(2);
-        this.sessionExpirationTime  = TimeUnit.HOURS.toMillis(2);
+        this.jwtExpirationTime      = TimeUnit.MINUTES.toMillis(5);
+        this.sessionExpirationTime  = TimeUnit.HOURS.toMillis(6);
     }
 
     @Transactional 
@@ -90,8 +91,6 @@ public class TokenService {
                     .build()
                     .parseSignedClaims(token);
             return false;
-        } catch (ExpiredJwtException e) {
-            return true;
         } catch (Exception e) {
             return true;
         }
@@ -118,6 +117,7 @@ public class TokenService {
     }
 
     public class ValidationResult {
+        public boolean IsSubnetValid;
         public boolean IsIpValid;
         public boolean IsSessionActive;
         public boolean IsExpired;
@@ -137,6 +137,7 @@ public class TokenService {
         result.IsSessionActive      = ((Integer)session.get("status")).equals(1);
         result.IsExpired            = (new Date(now)).after(Date.from(((OffsetDateTime)session.get("expire_date")).toInstant()));
         result.IsWithinTheOneDay    = now - ((OffsetDateTime)session.get("create_date")).toInstant().toEpochMilli() <= TimeUnit.DAYS.toMillis(1);
+        result.IsSubnetValid        = this.sameSubnet(((String)session.get("ip_address")), ipAddr);
         result.IsIpValid            = ((String)session.get("ip_address")).equals(ipAddr);
 
         return Optional.of(result);
@@ -150,6 +151,20 @@ public class TokenService {
     @Transactional
     public boolean deleteTokens(int userId) {
         return this.tokenRepository.deleteTokens(userId);
+    }
+
+    private boolean sameSubnet(String sessionIp, String requestIp) {
+        if (sessionIp == null || requestIp == null) {
+            return false;
+        }
+
+        String[] a = sessionIp.split("\\.");
+        String[] b = requestIp.split("\\.");
+        if (a.length != 4 || b.length != 4) {
+            return sessionIp.equals(requestIp);
+        }
+
+        return a[0].equals(b[0]) && a[1].equals(b[1]) && a[2].equals(b[2]);
     }
 }
 
