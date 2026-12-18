@@ -8,8 +8,8 @@ Wtedy można wejść do bazy i wpisać polecenie:
 \dt
 ```
 Co pokaże listę tabel.<br>
-Plik `sql` bazy na razie znajduje się w:
+Pliki `sql` bazy znajdują się w:
 ```
-/backend/src/main/resources/db/migration
+./migration
 ```
 

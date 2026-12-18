@@ -13,9 +13,20 @@ jobs:
         uses: hoverkraft-tech/compose-action@2b5b9a275511b1f6f417d2095608d6290c10aec4 # v3.2.2
         with:
           compose-file: "./build/docker/compose.yaml"
+          up-flags: "--build --wait --wait-timeout 500"
 
-      # Do not run any tests for now
-      #
-      #- name: Execute tests in the running services
-      #  run: |
-      #    docker compose exec test-app pytest
+      - name: Check services are still running
+        run: |
+          f=./build/docker/compose.yaml
+          sleep 10
+          docker compose -f "$f" ps -a
+
+          # flyway is one-off: it must have exited successfully
+          code=$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose -f "$f" ps -aq flyway)")
+          expected=$(docker compose -f "$f" config --services | grep -vx flyway | sort)
+          running=$(docker compose -f "$f" ps --services --status running | sort)
+
+          if [ "$code" != "0" ] || [ "$expected" != "$running" ]; then
+            docker compose -f "$f" logs
+            exit 1
+          fi

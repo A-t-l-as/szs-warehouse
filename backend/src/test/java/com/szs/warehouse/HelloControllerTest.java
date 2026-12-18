@@ -1,8 +1,6 @@
 package com.szs.warehouse;
 
-import static org.hamcrest.Matchers.equalTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -17,13 +15,12 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 public class HelloControllerTest {
 
-  @Autowired
-  private MockMvc mvc;
+    @Autowired
+    private MockMvc mvc;
 
-  @Test
-  public void getHello() throws Exception {
-    mvc.perform(get("/").accept(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk());
-  }
+    @Test
+    public void getHello() throws Exception {
+        mvc.perform(get("/hi").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+    }
 }
-

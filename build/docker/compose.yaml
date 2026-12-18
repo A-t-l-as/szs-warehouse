@@ -20,8 +20,8 @@ services:
     image: postgres:18
     restart: unless-stopped
     env_file:
-    - path: ./.sample.env
-      required: true # default
+    - path: ./.sample.env # default
+      required: false 
     - path: ./.env
       required: false
     volumes:
@@ -62,18 +62,20 @@ services:
       target: run-backend
     restart: unless-stopped
     env_file:
-    - path: ./.sample.env
-      required: true # default
+    - path: ./.sample.env # default
+      required: false 
     - path: ./.env
       required: false
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
     depends_on:
       flyway:
         condition: service_completed_successfully
     develop:
       watch:
-        - path: ./backend/src
+        - path: ../../backend/src
           action: rebuild
-        - path: ./backend/pom.xml
+        - path: ../../backend/pom.xml
           action: rebuild
     volumes:
       - ../../backend/target/:/usr/backend/target-out/
@@ -83,12 +85,22 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
+
       traefik.http.routers.backend.entrypoints: web
       traefik.http.routers.backend.priority: 1000
       traefik.http.routers.backend.rule: PathPrefix(`/api`)
+      traefik.http.routers.backend.service: backend
+      traefik.http.routers.backend.middlewares: strip-api
+
+      traefik.http.routers.backend-login.entrypoints: web
+      traefik.http.routers.backend-login.priority: 1001
+      traefik.http.routers.backend-login.rule: PathPrefix(`/api/auth/`)
+      traefik.http.routers.backend-login.service: backend
+      traefik.http.routers.backend-login.middlewares: login-limit,strip-api
+
       traefik.http.services.backend.loadbalancer.server.port: 6767
       traefik.http.middlewares.strip-api.stripprefix.prefixes: /api
-      traefik.http.routers.backend.middlewares: strip-api
+
 
   frontend:
     build:
@@ -97,21 +109,22 @@ services:
     restart: unless-stopped
     develop:
       watch:
-        - path: ./frontend/src
+        - path: ../../frontend/src
           action: sync
           target: /usr/frontend/src
-        - path: ./frontend/public
+        - path: ../../frontend/public
           action: sync
           target: /usr/frontend/public
-        - path: ./frontend/package.json
+        - path: ../../frontend/package.json
           action: rebuild
-        - path: ./frontend/vite.config.ts
+        - path: ../../frontend/vite.config.ts
           action: rebuild
     networks:
       - proxy
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
+
       traefik.http.routers.client.entrypoints: web
       traefik.http.routers.client.priority: 1
       traefik.http.routers.client.rule: PathPrefix(`/`)
