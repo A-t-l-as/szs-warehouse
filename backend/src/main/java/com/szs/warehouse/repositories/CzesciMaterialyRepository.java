@@ -9,11 +9,15 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.TableField;
 import org.jooq.impl.DSL;
+import org.jooq.Condition;
+
+
 import org.springframework.stereotype.Repository;
 
 import static com.szs.db.Tables.CZESCI_MATERIALY;
 import com.szs.db.tables.pojos.CzesciMaterialy;
 import com.szs.db.tables.records.CzesciMaterialyRecord;
+import com.szs.warehouse.requests.CzesciFilter;
 
 @Repository
 public class CzesciMaterialyRepository {
@@ -89,6 +93,43 @@ public class CzesciMaterialyRepository {
 		return this.ctx.selectFrom(CZESCI_MATERIALY).fetchInto(CzesciMaterialy.class);
 	}
 	
+	
+	public List<CzesciMaterialy> findByFilter(CzesciFilter f, int limit, int page) {
+		Condition condition = DSL.noCondition(); // condition oblicza warunek SQL 'WHERE'
+		
+		if(f.search() != null && !f.search().isBlank()) {
+			condition = condition.and(
+				CZESCI_MATERIALY.NAZWA.containsIgnoreCase(f.search())
+				.or(CZESCI_MATERIALY.NR_KATALOGOWY.containsIgnoreCase(f.search())));
+		}
+		
+		if(f.category() != null) {
+			condition = condition.and(CZESCI_MATERIALY.KATEGORIA.equalIgnoreCase(f.category()));
+		}
+		
+		if(f.manufacturer() != null) {
+			condition = condition.and(CZESCI_MATERIALY.PRODUCENT.equalIgnoreCase(f.manufacturer()));
+		}
+		
+		if(f.supplierId() != null) {
+			condition = condition.and(CZESCI_MATERIALY.ID_DOSTAWCY.eq(f.supplierId()));
+		}
+		
+		if(f.status() != null) {
+			condition = condition.and(CZESCI_MATERIALY.STATUS.eq(f.status()));
+		}
+		
+		if(Boolean.TRUE.equals(f.belowMinimum())) {
+			condition = condition.and(CZESCI_MATERIALY.ILOSC_AKTUALNA.lt(CZESCI_MATERIALY.POZIOM_MINIMALNY));
+		}
+		
+		return this.ctx.selectFrom(CZESCI_MATERIALY)
+				.where(condition)
+				.orderBy(CZESCI_MATERIALY.NAZWA, CZESCI_MATERIALY.ID_CZESCI)
+				.limit(limit)
+				.offset((page - 1) * limit)
+				.fetchInto(CzesciMaterialy.class);
+	}
 	
 	
 	

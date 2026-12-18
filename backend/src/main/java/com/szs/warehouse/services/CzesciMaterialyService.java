@@ -8,9 +8,13 @@ import com.szs.db.tables.pojos.CzesciMaterialy;
 import com.szs.warehouse.repositories.CzesciMaterialyRepository;
 
 import com.szs.warehouse.exceptions.CzesciMaterialyException;
+import com.szs.warehouse.requests.CzesciFilter;
 
 @Service
 public class CzesciMaterialyService {
+	
+	private static final int DEFAULT_LIMIT = 50;
+	private static final int MAX_LIMIT     = 200;
 	
 	private final CzesciMaterialyRepository cmRepository;
 	
@@ -19,8 +23,24 @@ public class CzesciMaterialyService {
 	}
 	
 	
-	public List<CzesciMaterialy> getAll() {
-		return this.cmRepository.findAll();
+	//public List<CzesciMaterialy> getAll() {
+	//	return this.cmRepository.findAll();
+	//}
+	
+	public List<CzesciMaterialy> getAll(CzesciFilter f) {
+		int limit = (f.limit() == null) ? DEFAULT_LIMIT : f.limit();
+		int page  = (f.page()  == null) ? 1 : f.page();
+		
+		if(limit < 1 || limit > MAX_LIMIT) {
+			throw 
+			new 
+			IllegalArgumentException("Limit must be within the range of 1-" + MAX_LIMIT);
+		}
+	    if (page < 1) {
+	        throw new IllegalArgumentException("Page must be 1 or greater");
+	    }
+		
+		return this.cmRepository.findByFilter(f, limit, page);
 	}
 	
 	
@@ -54,6 +74,8 @@ public class CzesciMaterialyService {
 				.searchByInteger(field, val);
 	}
 	
+	
+
 	
 	
 }
