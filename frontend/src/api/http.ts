@@ -28,28 +28,42 @@ const NO_RETRY_PATHS: string[] = [
   '/api/auth/logout',
 ];
 
-async function renewToken(): Promise<string | null> {
-  const token: string | null = getToken();
-  if (!token) {
-    return null;
-  }
-  const res: Response = await fetch('/api/auth/renew', {
-    method: 'POST',
-    headers: { Authorization: `Session-${token}` },
-  });
-  if (!res.ok) {
-    clearToken();
-    return null;
-  }
-  const raw: string = (await res.text()).trim();
-  const newToken: string = raw.startsWith('""') ? (JSON.parse(raw) as string) : raw;
+let renewPromise: Promise<string | null> | null = null;
 
-  if (!newToken) {
-    clearToken();
-    return null;
+async function renewToken(): Promise<string | null> {
+  if (renewPromise) {
+    return renewPromise;
   }
-  setToken(newToken);
-  return newToken;
+
+  renewPromise = (async () => {
+    const token: string | null = getToken();
+    if (!token) {
+      return null;
+    }
+
+    const res: Response = await fetch('/api/auth/renew', {
+      method: 'POST',
+      headers: { Authorization: `Session-${token}` },
+    });
+
+    if (!res.ok) {
+      clearToken();
+      return null;
+    }
+
+    const raw: string = (await res.text()).trim();
+    const newToken: string = raw.startsWith('"') ? (JSON.parse(raw) as string) : raw;
+
+    if (!newToken) {
+      clearToken();
+      return null;
+    }
+    setToken(newToken);
+    return newToken;
+  })().finally(() => {
+    renewPromise = null;
+  });
+  return renewPromise;
 }
 
 export async function apiFetch(
