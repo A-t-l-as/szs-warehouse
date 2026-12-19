@@ -2,16 +2,16 @@ import {type ReactNode, useEffect, useState} from 'react'
 
 export function LogoutPage({ onDone }: { onDone: () => void }): ReactNode {
   const timeout = 5;
-  const [seconds, setSeconds] = useState(timeout)
+  const [seconds, setSeconds] = useState(timeout);
 
   useEffect((): (() => void) | undefined => {
     if (seconds <= 0) {
-      onDone()
-      return
+      onDone();
+      return;
     }
-    const t: number = setTimeout((): void => setSeconds((s: number): number => s - 1), 1000)
-    return (): void => clearTimeout(t)
-  }, [seconds, onDone])
+    const t: number = setTimeout((): void => setSeconds((s: number): number => s - 1), 1000);
+    return (): void => clearTimeout(t);
+  }, [seconds, onDone]);
 
   return (
     <div className="logout-screen">

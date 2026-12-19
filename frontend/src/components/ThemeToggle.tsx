@@ -2,7 +2,7 @@ import { useTheme } from '../lib/theme'
 import type {ReactNode} from "react";
 
 export function ThemeToggle(): ReactNode {
-  const { theme, toggle } = useTheme()
+  const { theme, toggle } = useTheme();
   return (
     <button
       className="theme-toggle"
