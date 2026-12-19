@@ -333,36 +333,3 @@ body {
   font-size: 1.1rem;
 }
 
-/* --- Logout screen --- */
-.logout-screen {
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  position: relative;
-}
-.logout-card {
-  width: 100%;
-  max-width: 380px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 28px 26px;
-  text-align: center;
-}
-.logout-card h1 {
-  margin: 0 0 8px;
-  font-size: 1.3rem;
-}
-.logout-card p {
-  margin: 0 0 6px;
-  color: var(--muted);
-}
-.logout-countdown {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--primary);
-  margin-top: 10px;
-}

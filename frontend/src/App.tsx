@@ -2,7 +2,6 @@ import { type ReactNode, useState } from 'react';
 import { isLoggedIn, logout } from './api/auth.ts';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { StockPage } from './pages/StockPage.tsx';
-import { LogoutPage } from './pages/LogoutPage.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
@@ -26,27 +25,13 @@ function Placeholder({ title }: { title: string }) {
 export default function App(): ReactNode {
   const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
   const [tab, setTab] = useState<Tab>('stock');
-  const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
   const handleLogout: () => void = async (): Promise<void> => {
     await logout();
     setTab('stock');
-    setLoggingOut(true);
+    setLoggedIn(false);
+    alert('Poprawne wylogowanie z systemu.');
   };
-
-  if (loggingOut) {
-    return (
-      <>
-        <ThemeToggle className="theme-toggle theme-toggle-fixed" />
-        <LogoutPage
-          onDone={(): void => {
-            setLoggingOut(false);
-            setLoggedIn(false);
-          }}
-        />
-      </>
-    );
-  }
 
   if (!loggedIn) {
     return (
