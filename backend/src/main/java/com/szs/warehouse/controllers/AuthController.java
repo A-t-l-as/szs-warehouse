@@ -98,7 +98,7 @@ public class AuthController {
 
     @Transactional 
     @PostMapping("/logout")
-    public String logout(@RequestBody LoginRequest loginData, HttpServletRequest request) {
+    public String logout(HttpServletRequest request) {
         try {
             final String    authHeader     = request.getHeader("Authorization");
             final String    token          = authHeader.substring(TokenService.TOKEN_PREFIX.length());
