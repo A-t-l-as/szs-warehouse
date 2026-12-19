@@ -21,7 +21,12 @@ export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-const NO_RETRY_PATHS: string[] = ['/api/auth/login', '/api/auth/register', '/api/auth/renew'];
+const NO_RETRY_PATHS: string[] = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/renew',
+  '/api/auth/logout',
+];
 
 async function renewToken(): Promise<string | null> {
   const token: string | null = getToken();
