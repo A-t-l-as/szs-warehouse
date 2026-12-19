@@ -1,7 +1,11 @@
-import { useTheme } from '../lib/theme'
-import type {ReactNode} from "react";
+import { useTheme } from '../lib/theme';
+import type { ReactNode } from 'react';
 
-export function ThemeToggle({ className = 'theme-toggle' }: { className?: string | undefined }): ReactNode {
+export function ThemeToggle({
+  className = 'theme-toggle',
+}: {
+  className?: string | undefined;
+}): ReactNode {
   const { theme, toggle } = useTheme();
   return (
     <button
@@ -11,5 +15,5 @@ export function ThemeToggle({ className = 'theme-toggle' }: { className?: string
     >
       {theme === 'dark' ? 'Tryb Jasny' : 'Tryb Ciemny'}
     </button>
-  )
+  );
 }

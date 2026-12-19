@@ -1,5 +1,5 @@
-import { apiFetch, setToken, clearToken, getToken } from "./http.ts";
-import type {LoginRequest, RegisterRequest} from "../types/auth.ts";
+import { apiFetch, setToken, clearToken, getToken } from './http.ts';
+import type { LoginRequest, RegisterRequest } from '../types/auth.ts';
 
 export async function login(data: LoginRequest): Promise<string> {
   const res: Response = await apiFetch(
@@ -11,7 +11,8 @@ export async function login(data: LoginRequest): Promise<string> {
     },
     {
       auth: false,
-    });
+    },
+  );
   const raw: string = (await res.text()).trim();
   const token: string = raw.startsWith('""') ? (JSON.parse(raw) as string) : raw;
 
@@ -32,7 +33,8 @@ export async function register(data: RegisterRequest): Promise<void> {
     },
     {
       auth: false,
-    });
+    },
+  );
 }
 
 export function isLoggedIn(): boolean {

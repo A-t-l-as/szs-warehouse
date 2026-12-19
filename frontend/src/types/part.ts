@@ -3,17 +3,17 @@ export const PART_STATUS = {
   2: 'issued',
   3: 'needsRestock',
   4: 'archived',
-} as const
+} as const;
 
 export type PartStatusCode = 1 | 2 | 3 | 4;
-export type PartStatus = (typeof PART_STATUS[PartStatusCode]);
+export type PartStatus = (typeof PART_STATUS)[PartStatusCode];
 
 export const PART_STATUS_LABEL_PL: Record<PartStatus, string> = {
   available: 'Dostępna',
   issued: 'Wydana',
   needsRestock: 'Wymaga uzupełnienia',
   archived: 'Zarchiwizowana',
-}
+};
 
 export interface Part {
   partId: number;
@@ -35,6 +35,6 @@ export function mapStatus(code: PartStatusCode): PartStatus {
   return PART_STATUS[code];
 }
 
-export function isBelowMinimum(p: Pick<Part, 'currentQuantity' | 'minimumLevel'> ): boolean {
+export function isBelowMinimum(p: Pick<Part, 'currentQuantity' | 'minimumLevel'>): boolean {
   return p.currentQuantity < p.minimumLevel;
 }

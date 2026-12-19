@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 
-type Theme = 'light' | 'dark'
-const KEY = 'szs.theme'
+type Theme = 'light' | 'dark';
+const KEY = 'szs.theme';
 
 function getInitialTheme(): Theme {
   const attr: string | null = document.documentElement.getAttribute('data-theme');
@@ -11,15 +11,15 @@ function getInitialTheme(): Theme {
   return 'light';
 }
 
-export function useTheme():{ theme: Theme; toggle: () => void }
-{
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+export function useTheme(): { theme: Theme; toggle: () => void } {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect((): void => {
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem(KEY, theme)
-  }, [theme])
-  const toggle: () => void = (): void => setTheme((t: Theme): 'light' | 'dark' => (t === 'dark' ? 'light' : 'dark'))
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(KEY, theme);
+  }, [theme]);
+  const toggle: () => void = (): void =>
+    setTheme((t: Theme): 'light' | 'dark' => (t === 'dark' ? 'light' : 'dark'));
 
-  return { theme, toggle }
+  return { theme, toggle };
 }

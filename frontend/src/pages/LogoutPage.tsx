@@ -1,4 +1,4 @@
-import {type ReactNode, useEffect, useState} from 'react'
+import { type ReactNode, useEffect, useState } from 'react';
 
 export function LogoutPage({ onDone }: { onDone: () => void }): ReactNode {
   const timeout = 5;
@@ -21,5 +21,5 @@ export function LogoutPage({ onDone }: { onDone: () => void }): ReactNode {
         <div className="logout-countdown">{seconds}</div>
       </div>
     </div>
-  )
+  );
 }

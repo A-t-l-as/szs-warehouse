@@ -1,4 +1,4 @@
-import { type Part } from "../types/part.ts";
+import { type Part } from '../types/part.ts';
 
 export type SortKey =
   | 'name'
@@ -11,9 +11,7 @@ export type SortKey =
   | 'salePrice'
   | 'status';
 
-export type SortDir =
-  | 'asc'
-  | 'desc';
+export type SortDir = 'asc' | 'desc';
 
 export function sortParts(parts: Part[], key: SortKey, dir: SortDir): Part[] {
   const mul: 1 | -1 = dir === 'asc' ? 1 : -1;
@@ -34,6 +32,6 @@ export function sortParts(parts: Part[], key: SortKey, dir: SortDir): Part[] {
     if (typeof av === 'number' && typeof bv === 'number') {
       return (av - bv) * mul;
     }
-  return String(av).localeCompare(String(bv), 'pl') * mul;
+    return String(av).localeCompare(String(bv), 'pl') * mul;
   });
 }

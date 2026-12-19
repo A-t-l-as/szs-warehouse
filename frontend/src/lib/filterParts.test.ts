@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { filterParts } from './filterParts'
-import type { Part } from '../types/part'
+import { describe, it, expect } from 'vitest';
+import { filterParts } from './filterParts';
+import type { Part } from '../types/part';
 
 const p = (over: Partial<Part>): Part => ({
   partId: 1,
@@ -17,17 +17,17 @@ const p = (over: Partial<Part>): Part => ({
   supplierId: 1,
   status: 3,
   ...over,
-})
+});
 
 describe('filterParts', () => {
   it('matches by manufacturer (case-insensitive)', () => {
-    const out = filterParts([p({}), p({ name: 'Klocki', manufacturer: 'Brembo' })], 'bosch')
-    expect(out).toHaveLength(1)
-    expect(out[0].manufacturer).toBe('Bosch')
-  })
+    const out = filterParts([p({}), p({ name: 'Klocki', manufacturer: 'Brembo' })], 'bosch');
+    expect(out).toHaveLength(1);
+    expect(out[0].manufacturer).toBe('Bosch');
+  });
 
   it('returns all when query is empty', () => {
-    const all = [p({}), p({ name: 'X' })]
-    expect(filterParts(all, '   ')).toHaveLength(2)
-  })
-})
+    const all = [p({}), p({ name: 'X' })];
+    expect(filterParts(all, '   ')).toHaveLength(2);
+  });
+});

@@ -1,7 +1,7 @@
-const TOKEN_KEY = 'szs.token'
+const TOKEN_KEY = 'szs.token';
 
 export class ApiError extends Error {
-  status: number
+  status: number;
   constructor(status: number, message: string) {
     super(message);
     this.name = 'ApiError';
@@ -30,7 +30,7 @@ async function renewToken(): Promise<string | null> {
   }
   const res: Response = await fetch('/api/auth/renew', {
     method: 'POST',
-    headers: {Authorization: `Session-${token}`},
+    headers: { Authorization: `Session-${token}` },
   });
   if (!res.ok) {
     clearToken();
@@ -50,19 +50,21 @@ async function renewToken(): Promise<string | null> {
 export async function apiFetch(
   input: string,
   init: RequestInit = {},
-  opts: {auth?: boolean} = {},
+  opts: { auth?: boolean } = {},
 ): Promise<Response> {
   const { auth = true } = opts;
   const url: string = input.startsWith('/') ? input : `/${input}`;
   const isNoRetry: boolean = NO_RETRY_PATHS.some((p: string): boolean => url.startsWith(p));
 
-  const  doRequest: (token: (string | null)) => Promise<Response> = (token: string | null): Promise<Response> => {
+  const doRequest: (token: string | null) => Promise<Response> = (
+    token: string | null,
+  ): Promise<Response> => {
     const headers = new Headers(init.headers);
     if (auth && token) {
       headers.set('Authorization', `Session-${token}`);
     }
-    return fetch(url, {...init, headers});
-  }
+    return fetch(url, { ...init, headers });
+  };
 
   let res: Response = await doRequest(auth ? getToken() : null);
 
@@ -82,10 +84,11 @@ export async function apiFetch(
     try {
       const body: unknown = await res.json();
       if (
-        body !== null
-        && typeof body === 'object'
-        && 'message' in body
-        && typeof body.message === 'string' ) {
+        body !== null &&
+        typeof body === 'object' &&
+        'message' in body &&
+        typeof body.message === 'string'
+      ) {
         message = body.message;
       }
     } catch {

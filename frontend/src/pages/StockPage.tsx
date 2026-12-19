@@ -1,10 +1,10 @@
-import {type ChangeEvent, type ReactNode, useEffect, useMemo, useState} from "react";
-import { fetchParts } from "../api/parts.ts";
-import { type Part} from "../types/part.ts";
-import { filterParts } from "../lib/filterParts.ts";
-import { sortParts } from "../lib/sortParts.ts";
-import type { SortKey, SortDir } from "../lib/sortParts.ts";
-import { StockTable } from "../components/StockTable.tsx";
+import { type ChangeEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { fetchParts } from '../api/parts.ts';
+import { type Part } from '../types/part.ts';
+import { filterParts } from '../lib/filterParts.ts';
+import { sortParts } from '../lib/sortParts.ts';
+import type { SortKey, SortDir } from '../lib/sortParts.ts';
+import { StockTable } from '../components/StockTable.tsx';
 
 export function StockPage(): ReactNode {
   const [parts, setParts] = useState<Part[] | null>(null);
@@ -13,20 +13,22 @@ export function StockPage(): ReactNode {
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
 
-  useEffect((): () => void => {
+  useEffect((): (() => void) => {
     let cancelled: boolean = false;
-    void fetchParts().then((data: Part[]): void => {
+    void fetchParts()
+      .then((data: Part[]): void => {
         if (!cancelled) {
           setParts(data);
         }
-      }).catch((e: unknown): void => {
+      })
+      .catch((e: unknown): void => {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : String(e));
         }
-    })
+      });
     return (): void => {
       cancelled = true;
-    }
+    };
   }, []);
 
   const visible: Part[] = useMemo((): Part[] => {
@@ -38,18 +40,18 @@ export function StockPage(): ReactNode {
 
   const onSort: (key: SortKey) => void = (key: SortKey): void => {
     if (key === sortKey) {
-      setSortDir((d: SortDir): 'asc' | 'desc'  => (d === 'asc' ? 'desc' : 'asc'));
+      setSortDir((d: SortDir): 'asc' | 'desc' => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
       setSortDir('asc');
     }
-  }
+  };
 
   if (error) {
     return <div className="error">ERROR: {error}</div>;
   }
   if (parts === null) {
-    return <div className="loading">LOADING. . .</div>
+    return <div className="loading">LOADING. . .</div>;
   }
 
   return (
@@ -67,5 +69,5 @@ export function StockPage(): ReactNode {
         <StockTable parts={visible} sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
       </div>
     </>
-  )
+  );
 }

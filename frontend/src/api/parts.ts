@@ -1,5 +1,5 @@
-import { apiFetch } from "./http.ts";
-import { type Part } from "../types/part.ts";
+import { apiFetch } from './http.ts';
+import { type Part } from '../types/part.ts';
 
 const USE_MOCK = '';
 
@@ -34,7 +34,7 @@ const MOCK_PARTS: Part[] = [
     supplierId: 1,
     status: 1, // available
   },
-]
+];
 
 const PAGE_SIZE = 200;
 
@@ -48,7 +48,7 @@ export async function fetchParts(): Promise<Part[]> {
     return MOCK_PARTS;
   }
   const all: Part[] = [];
-  for (let page: number = 1 ;; page++) {
+  for (let page: number = 1; ; page++) {
     const chunk: Part[] = await fetchPage(page);
     all.push(...chunk);
     if (chunk.length < PAGE_SIZE) {

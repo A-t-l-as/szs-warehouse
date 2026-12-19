@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { login } from "../api/auth.ts";
+import { useState } from 'react';
+import { login } from '../api/auth.ts';
 import type { ChangeEvent, SubmitEvent, ReactNode } from 'react';
 
 export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode {
@@ -21,7 +21,7 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
     } finally {
       setBusy(false);
     }
-  }
+  };
   return (
     <div className="login-screen">
       <form className="login-card" onSubmit={onSubmit}>
@@ -67,5 +67,5 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
         </div>
       </form>
     </div>
-  )
+  );
 }
