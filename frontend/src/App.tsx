@@ -2,6 +2,8 @@ import {type ReactNode, useState} from 'react';
 import {isLoggedIn, logoutLocal} from "./api/auth.ts";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { StockPage } from "./pages/StockPage.tsx";
+import {LogoutPage} from "./pages/LogoutPage.tsx";
+import {ThemeToggle} from "./components/ThemeToggle.tsx";
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -24,11 +26,16 @@ function Placeholder({ title }: { title: string }) {
 export default function App(): ReactNode {
     const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
     const [tab, setTab] = useState<Tab>('stock');
+    const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
     const handleLogout: () => void = (): void => {
         logoutLocal();
         setTab('stock');
-        setLoggedIn(false);
+        setLoggingOut(true);
+    }
+
+    if (loggingOut) {
+      return <LogoutPage onDone={(): void => {setLoggingOut(false); setLoggedIn(false)}} />
     }
 
     if (!loggedIn) {
@@ -53,6 +60,7 @@ export default function App(): ReactNode {
 
               <span className="spacer" />
 
+              <ThemeToggle />
               <button className="btn btn-secondary" onClick={handleLogout}>
                   Wyloguj
               </button>
