@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { login } from "../api/auth.ts";
 import type { ChangeEvent, SubmitEvent, ReactNode } from 'react';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode {
   const [email, setEmail] = useState<string>('');
@@ -16,13 +17,15 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
       await login({ email: email.trim().toUpperCase(), password });
       onLoggedIn();
     } catch (e) {
-      setError(e instanceof  Error ? e.message : 'Login error.');
+      console.error('Login failed:', e);
+      setError(`Niepoprawny login lub hasło.`);
     } finally {
       setBusy(false);
     }
   }
   return (
     <div className="login-screen">
+      <ThemeToggle />
       <form className="login-card" onSubmit={onSubmit}>
         <h1>Logowanie</h1>
 
@@ -54,7 +57,7 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
 
         <div className="login-actions">
           <button className="btn" type="submit" disabled={busy}>
-            {busy ? 'Logowanie…' : 'Zaloguj się'}
+            {busy ? 'Logowanie. . .' : 'Zaloguj się'}
           </button>
           <button
             className="btn btn-secondary"
