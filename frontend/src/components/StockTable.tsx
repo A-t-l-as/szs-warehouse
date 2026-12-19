@@ -54,7 +54,9 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
               <td style={{ textAlign: 'right' }}>
                 {p.currentQuantity} {p.unit}
               </td>
-              <td style={{ textAlign: 'right' }}>{p.minimumLevel}</td>
+              <td style={{ textAlign: 'right' }}>
+                {p.minimumLevel} {p.unit}
+              </td>
               <td style={{ textAlign: 'right' }}>{p.purchasePrice.toFixed(2)}</td>
               <td style={{ textAlign: 'right' }}>{p.salePrice.toFixed(2)}</td>
               <td>{PART_STATUS_LABEL_PL[mapStatus(p.status)]}</td>
