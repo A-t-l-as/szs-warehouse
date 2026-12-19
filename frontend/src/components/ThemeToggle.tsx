@@ -1,15 +1,15 @@
 import { useTheme } from '../lib/theme'
 import type {ReactNode} from "react";
 
-export function ThemeToggle(): ReactNode {
+export function ThemeToggle({ className = 'theme-toggle' }: { className?: string | undefined }): ReactNode {
   const { theme, toggle } = useTheme();
   return (
     <button
-      className="theme-toggle"
+      className={className}
       onClick={toggle}
       title={theme === 'dark' ? 'Przełącz na jasny' : 'Przełącz na ciemny'}
     >
-      {theme === 'dark' ? 'Jasny' : 'Ciemny'}
+      {theme === 'dark' ? 'Tryb Jasny' : 'Tryb Ciemny'}
     </button>
   )
 }

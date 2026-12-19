@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { login } from "../api/auth.ts";
 import type { ChangeEvent, SubmitEvent, ReactNode } from 'react';
-import { ThemeToggle } from '../components/ThemeToggle';
 
 export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode {
   const [email, setEmail] = useState<string>('');
@@ -25,7 +24,6 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
   }
   return (
     <div className="login-screen">
-      <ThemeToggle />
       <form className="login-card" onSubmit={onSubmit}>
         <h1>Logowanie</h1>
 

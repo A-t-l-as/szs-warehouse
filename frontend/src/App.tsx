@@ -35,11 +35,21 @@ export default function App(): ReactNode {
     }
 
     if (loggingOut) {
-      return <LogoutPage onDone={(): void => {setLoggingOut(false); setLoggedIn(false)}} />
+      return (
+        <>
+          <ThemeToggle className="theme-toggle theme-toggle-fixed" />
+          <LogoutPage onDone={(): void => {setLoggingOut(false); setLoggedIn(false)}} />
+        </>
+      );
     }
 
     if (!loggedIn) {
-        return <LoginPage onLoggedIn={(): void => setLoggedIn(true)} />
+        return (
+          <>
+            <ThemeToggle className="theme-toggle theme-toggle-fixed" />
+            <LoginPage onLoggedIn={(): void => setLoggedIn(true)} />
+          </>
+        );
     }
     return (
       <div className="app-shell">
