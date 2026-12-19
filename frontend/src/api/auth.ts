@@ -14,7 +14,7 @@ export async function login(data: LoginRequest): Promise<string> {
     },
   );
   const raw: string = (await res.text()).trim();
-  const token: string = raw.startsWith('""') ? (JSON.parse(raw) as string) : raw;
+  const token: string = raw.startsWith('"') ? (JSON.parse(raw) as string) : raw;
 
   if (!token) {
     throw new Error('Empty token from /auth/login');
