@@ -233,7 +233,7 @@ body {
 .content {
   padding: 24px 20px;
   width: 100%;
-  max-width: 75%; /* testing table width to avoid sidescroll */
+  max-width: 90%; /* testing table width to avoid sidescroll */
   margin: 0 auto;
   flex: 1;
 }
