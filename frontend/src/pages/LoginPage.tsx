@@ -22,20 +22,49 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
     }
   }
   return (
-    <form className={"login-page"} onSubmit={onSubmit}>
-      <h1>Logowanie</h1>
-      <label>
-        Email
-        <input type="email" value={email} onChange={(e: ChangeEvent<HTMLInputElement>): void => setEmail(e.target.value)} required={true}/>
-      </label>
-      <label>
-        Hasło
-        <input type={password} value={password} onChange={(e: ChangeEvent<HTMLInputElement>): void => setPassword(e.target.value)} required={true}/>
-      </label>
-      {error && <div className="error">{error}</div>}
-      <button type={"submit"} disabled={busy}>
-        {busy ? 'Logowanie' : 'Zaloguj'}
-      </button>
-    </form>
+    <div className="login-screen">
+      <form className="login-card" onSubmit={onSubmit}>
+        <h1>Logowanie</h1>
+
+        <div className="field">
+          <label htmlFor="login-email">Email</label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="login-password">Hasło</label>
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        {error && <div className="error">{error}</div>}
+
+        <div className="login-actions">
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? 'Logowanie…' : 'Zaloguj się'}
+          </button>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={() => alert('bardzo pyszna kawa')}
+          >
+            Zarejestruj się
+          </button>
+        </div>
+      </form>
+    </div>
   )
 }
