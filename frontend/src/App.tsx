@@ -1,13 +1,69 @@
-import { useState } from 'react';
-import {isLoggedIn} from "./api/auth.ts";
+import {type ReactNode, useState} from 'react';
+import {isLoggedIn, logoutLocal} from "./api/auth.ts";
 import { LoginPage } from "./pages/LoginPage.tsx";
 import { StockPage } from "./pages/StockPage.tsx";
 
-export default function App() {
-    const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn())
+type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
+
+const TABS: { key: Tab; label: string }[] = [
+    { key: 'stock', label: 'Stan magazynu' },
+    { key: 'delivery', label: 'Przyjmij dostawę' },
+    { key: 'edit', label: 'Modyfikuj wpis' },
+    { key: 'archive', label: 'Usuń/Archiwizuj wpis' },
+]
+
+function Placeholder({ title }: { title: string }) {
+    return (
+      <div className="placeholder-card">
+          <h2>{title}</h2>
+          <p>Ta sekcja jest w przygotowaniu.</p>
+      </div>
+    )
+}
+
+export default function App(): ReactNode {
+    const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
+    const [tab, setTab] = useState<Tab>('stock');
+
+    const handleLogout: () => void = (): void => {
+        logoutLocal();
+        setTab('stock');
+        setLoggedIn(false);
+    }
 
     if (!loggedIn) {
-        return <LoginPage onLoggedIn={() => setLoggedIn(true)} />
+        return <LoginPage onLoggedIn={(): void => setLoggedIn(true)} />
     }
-    return <StockPage/>
+    return (
+      <div className="app-shell">
+          <header className="topbar">
+              <span className="brand">SZS · Magazyn</span>
+
+              <nav className="tabs">
+                  {TABS.map((t: { key: Tab; label: string }): ReactNode => (
+                    <button
+                      key={t.key}
+                      className={`tab${tab === t.key ? ' active' : ''}`}
+                      onClick={(): void => setTab(t.key)}
+                    >
+                        {t.label}
+                    </button>
+                  ))}
+              </nav>
+
+              <span className="spacer" />
+
+              <button className="btn btn-secondary" onClick={handleLogout}>
+                  Wyloguj
+              </button>
+          </header>
+
+          <main className="content">
+              {tab === 'stock' && <StockPage />}
+              {tab === 'delivery' && <Placeholder title="Przyjmij dostawę" />}
+              {tab === 'edit' && <Placeholder title="Modyfikuj wpis" />}
+              {tab === 'archive' && <Placeholder title="Usuń/Archiwizuj wpis" />}
+          </main>
+      </div>
+    )
 }

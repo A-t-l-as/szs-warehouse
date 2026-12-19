@@ -53,15 +53,19 @@ export function StockPage(): ReactNode {
   }
 
   return (
-    <div className="stock-page">
-      <h1>Stan magazynu</h1>
-      <input
-        type="search"
-        placeholder="Wyszukaj. . ."
-        value={query}
-        onChange={(e: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setQuery(e.target.value)}
+    <>
+      <h1 className="page-title">Stan magazynu</h1>
+      <div className="toolbar">
+        <input
+          type="search"
+          placeholder="Wyszukaj. . ."
+          value={query}
+          onChange={(e: ChangeEvent<HTMLInputElement>): void => setQuery(e.target.value)}
         />
-      <StockTable parts={visible} sortKey={sortKey} sortDir={sortDir} onSort={onSort}/>
-    </div>
+      </div>
+      <div className="table-wrap">
+        <StockTable parts={visible} sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+      </div>
+    </>
   )
 }
