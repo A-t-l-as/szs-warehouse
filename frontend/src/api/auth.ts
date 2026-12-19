@@ -41,6 +41,10 @@ export function isLoggedIn(): boolean {
   return getToken() !== null;
 }
 
-export function logoutLocal(): void {
-  clearToken();
+export async function logout(): Promise<void> {
+  try {
+    await apiFetch('/api/auth/logout', { method: 'POST' }, { auth: true });
+  } finally {
+    clearToken();
+  }
 }

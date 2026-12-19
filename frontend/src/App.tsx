@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { isLoggedIn, logoutLocal } from './api/auth.ts';
+import { isLoggedIn, logout } from './api/auth.ts';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { StockPage } from './pages/StockPage.tsx';
 import { LogoutPage } from './pages/LogoutPage.tsx';
@@ -28,8 +28,8 @@ export default function App(): ReactNode {
   const [tab, setTab] = useState<Tab>('stock');
   const [loggingOut, setLoggingOut] = useState<boolean>(false);
 
-  const handleLogout: () => void = (): void => {
-    logoutLocal();
+  const handleLogout: () => void = async (): Promise<void> => {
+    await logout();
     setTab('stock');
     setLoggingOut(true);
   };
