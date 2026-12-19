@@ -21,6 +21,8 @@ const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
   { key: 'purchasePrice', label: 'Cena zakupu', align: 'right' },
   { key: 'salePrice', label: 'Cena sprzedaży', align: 'right' },
   { key: 'status', label: 'Status' },
+  { key: 'location', label: 'Lokalizacja' },
+  { key: 'supplierId', label: 'Dostawca' },
 ];
 
 export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNode {
@@ -39,8 +41,6 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
               {sortKey === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
             </th>
           ))}
-          <th>Lokalizacja</th>
-          <th>Dostawca</th>
         </tr>
       </thead>
       <tbody>

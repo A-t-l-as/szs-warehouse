@@ -9,7 +9,9 @@ export type SortKey =
   | 'minimumLevel'
   | 'purchasePrice'
   | 'salePrice'
-  | 'status';
+  | 'status'
+  | 'location'
+  | 'supplierId';
 
 export type SortDir = 'asc' | 'desc';
 
@@ -17,8 +19,8 @@ export function sortParts(parts: Part[], key: SortKey, dir: SortDir): Part[] {
   const mul: 1 | -1 = dir === 'asc' ? 1 : -1;
 
   return [...parts].sort((a: Part, b: Part): number => {
-    const av: string | number = a[key];
-    const bv: string | number = b[key];
+    const av: string | number | null = a[key];
+    const bv: string | number | null = b[key];
 
     if (av == null && bv == null) {
       return 0;
