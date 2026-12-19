@@ -1,0 +1,26 @@
+.low-stock-badge {
+  background: mistyrose;
+  color: firebrick;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  margin-left: 4px;
+}
+.row-low {
+  background: lavenderblush;
+}
+.stock-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.stock-table th,
+.stock-table td {
+  border: 1px solid gainsboro;
+  padding: 6px 8px;
+}
+.error {
+  color: firebrick;
+}
+.loading {
+  color: dimgrey;
+}
