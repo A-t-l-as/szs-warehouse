@@ -1,0 +1,335 @@
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #dfe4ee;
+  --text: #1c2333;
+  --muted: #667085;
+  --primary: #1f6feb;
+  --primary-hover: #1559c9;
+  --danger: #b00020;
+  --danger-bg: #ffe0e0;
+  --low-bg: #fff5f5;
+  --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+  --radius: 12px;
+  --input-bg: #ffffff;
+}
+
+[data-theme='dark'] {
+  --bg: #0f1420;
+  --surface: #171d2b;
+  --surface-2: #1e2637;
+  --border: #2a3448;
+  --text: #e6ecf5;
+  --muted: #8b97ad;
+  --primary: #4c8dff;
+  --primary-hover: #6aa0ff;
+  --danger: #ff6b6b;
+  --danger-bg: #3a1c22;
+  --low-bg: #2a1a1f;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --input-bg: #111827;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+/* --- Login --- */
+.login-screen {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-height: 40px;
+  min-width: 125px;
+  text-align: center;
+  white-space: nowrap;
+}
+.theme-toggle:hover {
+  background: var(--surface-2);
+}
+.theme-toggle-fixed {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 1000;
+  box-shadow: var(--shadow);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 26px 24px;
+}
+.login-card h1 {
+  margin: 0 0 18px;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.field label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.field input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.login-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.login-actions .btn {
+  flex: 1;
+}
+
+/* --- App shell --- */
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.logout-btn {
+  margin-right: 0;
+}
+.topbar .brand {
+  font-weight: 700;
+  margin-right: 12px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--surface-2);
+}
+.tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.topbar .spacer {
+  flex: 1;
+}
+
+.content {
+  padding: 24px 20px;
+  width: 100%;
+  max-width: 75%; /* testing table width to avoid sidescroll */
+  margin: 0 auto;
+  flex: 1;
+}
+
+/* --- Stock --- */
+.page-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+.toolbar {
+  margin-bottom: 14px;
+}
+.toolbar input {
+  width: 100%;
+  max-width: 520px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text);
+}
+.toolbar input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: auto;
+  box-shadow: var(--shadow);
+  width: 100%;
+}
+
+.stock-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+  min-width: 1100px; /* horizontal scroll */
+}
+.stock-table th,
+.stock-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.stock-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.stock-table tbody tr:hover {
+  background: var(--surface-2);
+}
+.row-low {
+  background: var(--low-bg);
+}
+
+.low-stock-badge {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.error {
+  color: var(--danger);
+  margin: 12px 0;
+}
+.loading {
+  color: var(--muted);
+  margin: 12px 0;
+}
+
+/* --- Placeholder --- */
+.placeholder-card {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+.placeholder-card h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
