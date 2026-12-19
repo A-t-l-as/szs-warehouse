@@ -1,6 +1,5 @@
 import type { Part } from '../types/part.ts';
 import { isBelowMinimum, mapStatus, PART_STATUS_LABEL_PL } from '../types/part.ts';
-import { LowStockBadge } from './LowStockBadge.tsx';
 import type { SortKey, SortDir } from '../lib/sortParts.ts';
 import { type ReactNode } from 'react';
 
@@ -49,9 +48,7 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
             <tr key={p.partId} className={isBelowMinimum(p) ? 'row-low' : undefined}>
               <td>{index + 1}</td>
               <td>{p.catalogNumber}</td>
-              <td>
-                {p.name} <LowStockBadge part={p} />
-              </td>
+              <td>{p.name}</td>
               <td>{p.category}</td>
               <td>{p.manufacturer}</td>
               <td style={{ textAlign: 'right' }}>
