@@ -4,9 +4,11 @@ type Theme = 'light' | 'dark'
 const KEY = 'szs.theme'
 
 function getInitialTheme(): Theme {
-  const saved: string | null = localStorage.getItem(KEY)
-  if (saved === 'dark' || saved === 'light') return saved
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  const attr: string | null = document.documentElement.getAttribute('data-theme');
+  if (attr === 'dark' || attr === 'light') {
+    return attr;
+  }
+  return 'light';
 }
 
 export function useTheme():{ theme: Theme; toggle: () => void }
