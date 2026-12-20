@@ -28,6 +28,7 @@ export interface Part {
   purchasePrice: number;
   salePrice: number;
   supplierId: number;
+  supplierName: string;
   status: PartStatusCode;
 }
 
