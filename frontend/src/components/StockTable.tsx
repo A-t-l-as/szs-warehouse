@@ -45,7 +45,12 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
       <tbody>
         {parts.map((p: Part, index: number): ReactNode => {
           return (
-            <tr key={p.partId} className={isBelowMinimum(p) ? 'row-low' : undefined}>
+            <tr
+              key={p.partId}
+              className={
+                p.status === 4 ? 'row-archived' : isBelowMinimum(p) ? 'row-low' : undefined
+              }
+            >
               <td>{index + 1}</td>
               <td>{p.catalogNumber}</td>
               <td>{p.name}</td>
