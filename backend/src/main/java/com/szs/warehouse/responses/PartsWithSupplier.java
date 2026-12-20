@@ -14,6 +14,7 @@ public class PartsWithSupplier {
     public BigDecimal minimumLevel;
     public BigDecimal purchasePrice;
     public BigDecimal salePrice;
+    public Integer status;
     public Integer supplierId;
     public String supplierName;
 }
