@@ -10,8 +10,11 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
 import static com.szs.db.Tables.PARTS;
+import static com.szs.db.Tables.SUPPLIERS;
+
 import com.szs.db.tables.pojos.Parts;
 import com.szs.warehouse.requests.PartFilter;
+import com.szs.warehouse.responses.PartsWithSupplier;
 
 @Repository
 public class PartRepository {
@@ -86,6 +89,27 @@ public class PartRepository {
 	public List<Parts> findAll() {
 		return this.ctx.selectFrom(PARTS).fetchInto(Parts.class);
 	}
+
+    public List<PartsWithSupplier> findAllJoinSupplier() {
+        return this.ctx.select(
+	            PARTS.PART_ID,
+	            PARTS.CATALOG_NUMBER,
+				PARTS.NAME,
+				PARTS.CATEGORY,
+				PARTS.MANUFACTURER,
+				PARTS.LOCATION,
+				PARTS.CURRENT_QUANTITY,
+				PARTS.UNIT,
+				PARTS.MINIMUM_LEVEL,
+				PARTS.PURCHASE_PRICE,
+				PARTS.SALE_PRICE,
+				PARTS.SUPPLIER_ID,
+				PARTS.STATUS,
+                SUPPLIERS.NAME.as("supplierName")
+
+        ).from(PARTS).join(SUPPLIERS).on(PARTS.SUPPLIER_ID.eq(SUPPLIERS.SUPPLIER_ID))
+                .fetchInto(PartsWithSupplier.class);
+    }
 
 
 	public List<Parts> findByFilter(PartFilter f, int limit, int page) {
