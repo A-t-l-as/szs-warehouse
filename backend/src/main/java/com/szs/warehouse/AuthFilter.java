@@ -36,11 +36,16 @@ public class AuthFilter extends OncePerRequestFilter {
         final String authHeader     = request.getHeader("Authorization");
 
         for (var endpoint : SecurityConfig.PUBLIC_ENDPOINTS) {
-            if (requestURI.equals(endpoint)) {
+            if (requestURI.startsWith(endpoint.endsWith("/**") ? endpoint.substring(0, endpoint.length() - 3) : endpoint)) {
+                log.trace("Passthrough at " + requestURI);
+                var auth = new UsernamePasswordAuthenticationToken(
+                        0, null, List.of(new SimpleGrantedAuthority("ROLE_USER")));
+                SecurityContextHolder.getContext().setAuthentication(auth);
                 chain.doFilter(request, response);
                 return;
             }
         }
+        log.trace("Must be auth " + requestURI);
 
         if (authHeader == null || !authHeader.startsWith(TokenService.TOKEN_PREFIX)) {
             this.setResponseUnauthorized(response);
