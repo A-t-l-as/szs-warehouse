@@ -2,6 +2,7 @@ package com.szs.warehouse.controllers;
 
 import java.util.List;
 
+import org.jooq.Record;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,6 +13,7 @@ import com.szs.db.tables.pojos.Parts;
 import com.szs.warehouse.services.PartService;
 
 import com.szs.warehouse.requests.PartFilter;
+import com.szs.warehouse.responses.PartsWithSupplier;
 
 @RestController
 @RequestMapping("/parts")
@@ -28,6 +30,10 @@ public class PartController {
 	    return this.partService.getAll(f);
 	}
 
+	@GetMapping("/with-suppliers")
+	public List<PartsWithSupplier> getAllWithSuppliers(PartFilter f) {
+	    return this.partService.getAllWithSuppliers(f);
+	}
 
 	@GetMapping("/{id}")
 	public Parts getById(@PathVariable Integer id) {
