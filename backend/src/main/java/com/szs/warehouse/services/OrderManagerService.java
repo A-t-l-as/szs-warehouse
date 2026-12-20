@@ -39,7 +39,7 @@ public class OrderManagerService {
         for (Parts part : parts) {
             PurchaseOrderItems poi = new PurchaseOrderItems();
             poi.setOrderId(orderId);
-            poi.setOrderItemId(part.getPartId());
+            poi.setPartId(part.getPartId());
             poi.setQuantity(part.getCurrentQuantity());
             poi.setPriority(prio);
 
