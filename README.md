@@ -13,7 +13,7 @@ Inventory module (OD3) of the SZS car service management system.
 ### With Docker Compose
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or, on Linux, [Docker Engine](https://docs.docker.com/engine/install/) with the [Compose plugin](https://docs.docker.com/compose/install/linux/)), then run the following command in the root directory of the project:
 
-```sh
+```bash
 cd build/docker/
 docker compose up --build -d
 ```
@@ -23,7 +23,7 @@ docker compose up --build -d
 ### With Docker Compose
 Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or, on Linux, [Docker Engine](https://docs.docker.com/engine/install/) with the [Compose plugin](https://docs.docker.com/compose/install/linux/)), then run the following command in the root directory of the project:
 
-```sh
+```bash
 cd build/docker/
 docker compose up --build --watch
 ```
