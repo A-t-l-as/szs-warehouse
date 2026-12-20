@@ -28,7 +28,11 @@ export default function App(): ReactNode {
   const [tab, setTab] = useState<Tab>('stock');
 
   const handleLogout: () => void = async (): Promise<void> => {
-    await logout();
+    try {
+      await logout();
+    } catch {
+      /* empty */
+    }
     setTab('stock');
     setLoggedIn(false);
     alert('Poprawne wylogowanie z systemu.');

@@ -25,7 +25,7 @@ const NO_RETRY_PATHS: string[] = [
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/renew',
-  '/api/auth/logout',
+  // '/api/auth/logout',
 ];
 
 let renewPromise: Promise<string | null> | null = null;
@@ -93,7 +93,7 @@ export async function apiFetch(
       res = await doRequest(newToken);
     } else {
       clearToken();
-      // window.location.reload();
+      window.location.reload();
       throw new ApiError(res.status, 'Session expired.');
     }
   }
