@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { login } from '../api/auth.ts';
 import type { ChangeEvent, SubmitEvent, ReactNode } from 'react';
 
-export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode {
+export function LoginPage({
+  onLoggedIn,
+  onRegister,
+}: {
+  onLoggedIn: () => void;
+  onRegister: () => void;
+}): ReactNode {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -57,13 +63,11 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }): ReactNode
           <button className="btn" type="submit" disabled={busy}>
             {busy ? 'Logowanie. . .' : 'Zaloguj się'}
           </button>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => alert('bardzo pyszna kawa')}
-          >
-            Zarejestruj się
-          </button>
+          {onRegister && (
+            <button className="btn btn-secondary" type="button" onClick={onRegister}>
+              Zarejestruj się
+            </button>
+          )}
         </div>
       </form>
     </div>

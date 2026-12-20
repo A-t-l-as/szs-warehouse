@@ -4,6 +4,7 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { StockPage } from './pages/StockPage.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { DeliveryPage } from './pages/DeliveryPage.tsx';
+import { RegisterPage } from './pages/RegisterPage.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -26,6 +27,7 @@ function Placeholder({ title }: { title: string }) {
 export default function App(): ReactNode {
   const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
   const [tab, setTab] = useState<Tab>('stock');
+  const [authView, setAuthView] = useState<'login' | 'register'>('login');
 
   const handleLogout: () => void = async (): Promise<void> => {
     try {
@@ -39,10 +41,24 @@ export default function App(): ReactNode {
   };
 
   if (!loggedIn) {
+    if (authView === 'register') {
+      return (
+        <>
+          <ThemeToggle className="theme-toggle theme-toggle-fixed" />
+          <RegisterPage
+            onRegistered={() => setAuthView('login')}
+            onBack={() => setAuthView('login')}
+          />
+        </>
+      );
+    }
     return (
       <>
         <ThemeToggle className="theme-toggle theme-toggle-fixed" />
-        <LoginPage onLoggedIn={(): void => setLoggedIn(true)} />
+        <LoginPage
+          onLoggedIn={() => setLoggedIn(true)}
+          onRegister={() => setAuthView('register')}
+        />
       </>
     );
   }
