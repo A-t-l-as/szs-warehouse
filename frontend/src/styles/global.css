@@ -317,6 +317,11 @@ body {
   color: var(--muted);
   margin: 12px 0;
 }
+.success {
+  color: #1a7f37;
+  margin: 12px 0;
+}
+
 
 /* --- Placeholder --- */
 .placeholder-card {

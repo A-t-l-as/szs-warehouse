@@ -3,6 +3,7 @@ import { isLoggedIn, logout } from './api/auth.ts';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { StockPage } from './pages/StockPage.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
+import { DeliveryPage } from './pages/DeliveryPage.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -68,7 +69,7 @@ export default function App(): ReactNode {
 
       <main className="content">
         {tab === 'stock' && <StockPage />}
-        {tab === 'delivery' && <Placeholder title="Przyjmij dostawę" />}
+        {tab === 'delivery' && <DeliveryPage />}
         {tab === 'edit' && <Placeholder title="Modyfikuj wpis" />}
         {tab === 'archive' && <Placeholder title="Usuń/Archiwizuj wpis" />}
       </main>

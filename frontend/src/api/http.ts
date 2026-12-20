@@ -93,7 +93,7 @@ export async function apiFetch(
       res = await doRequest(newToken);
     } else {
       clearToken();
-      window.location.reload();
+      // window.location.reload();
       throw new ApiError(res.status, 'Session expired.');
     }
   }
