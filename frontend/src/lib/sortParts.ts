@@ -11,7 +11,7 @@ export type SortKey =
   | 'salePrice'
   | 'status'
   | 'location'
-  | 'supplierId';
+  | 'supplierName';
 
 export type SortDir = 'asc' | 'desc';
 

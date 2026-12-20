@@ -12,6 +12,7 @@ export function filterParts(parts: Part[], query: string): Part[] {
       part.catalogNumber.toLowerCase().includes(q) ||
       part.category.toLowerCase().includes(q) ||
       part.manufacturer.toLowerCase().includes(q) ||
-      (part.location ?? '').toLowerCase().includes(q),
+      (part.location ?? '').toLowerCase().includes(q) ||
+      part.supplierName.toLowerCase().includes(q),
   );
 }
