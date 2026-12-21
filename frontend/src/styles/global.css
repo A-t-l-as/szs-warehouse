@@ -141,6 +141,14 @@ body {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
 }
+.field select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: var(--input-bg);
+  color: var(--text);
+}
 
 .btn {
   display: inline-flex;
@@ -372,6 +380,11 @@ body {
   border-radius: 4px;
   font-size: 0.9em;
   color: var(--text);
+}
+.delivery-hint-button {
+  font-size: 1.5rem;
+  max-width: 0;
+  margin-bottom: 20px;
 }
 .delivery-hint-details {
   margin-top: 6px;
