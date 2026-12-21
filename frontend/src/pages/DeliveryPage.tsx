@@ -104,6 +104,25 @@ export function DeliveryPage(): ReactNode {
     <>
       <h1 className="page-title">Przyjmij dostawę z pliku</h1>
 
+      <p className="delivery-hint">
+        Plik JSON: <code>supplierId</code>, <code>requestedAt</code>,{' '}
+        <code>expectedDeliveryDate</code>, <code>priority</code>, <code>purchasedParts</code> (
+        <code>partId</code>, <code>quantity</code>).
+        <details className="delivery-hint-details">
+          <summary>Przykład</summary>
+          <pre>{`{
+  "supplierId": 3,
+  "requestedAt": "2026-12-18T10:30:00",
+  "expectedDeliveryDate": "2026-12-25",
+  "priority": 1,
+  "purchasedParts": [
+    { "partId": 1, "quantity": 50 },
+    { "partId": 2, "quantity": 12 }
+  ]
+}`}</pre>
+        </details>
+      </p>
+
       <div className="toolbar">
         <input type="file" accept=".json" onChange={onFileChange} />
         {fileName && <span style={{ marginLeft: 8, color: 'var(--muted)' }}>{fileName}</span>}

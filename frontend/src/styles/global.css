@@ -360,6 +360,36 @@ body {
   margin: 12px 0;
 }
 
+/* --- Delivery --- */
+.delivery-hint {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.delivery-hint code {
+  background: var(--surface-2);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--text);
+}
+.delivery-hint-details {
+  margin-top: 6px;
+}
+.delivery-hint-details summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.delivery-hint-details pre {
+  background: var(--surface-2);
+  max-width: 520px;
+  padding: 20px 20px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  overflow: auto;
+  margin: 6px 0 24px 0;
+}
+
 /* --- Placeholder --- */
 .placeholder-card {
   background: var(--surface);
