@@ -11,7 +11,7 @@ export type PartStatus = (typeof PART_STATUS)[PartStatusCode];
 export const PART_STATUS_LABEL_PL: Record<PartStatus, string> = {
   available: 'Dostępna',
   issued: 'Wydana',
-  needsRestock: 'Wymaga uzupełnienia',
+  needsRestock: 'Niski stan',
   archived: 'Zarchiwizowana',
 };
 
@@ -28,6 +28,7 @@ export interface Part {
   purchasePrice: number;
   salePrice: number;
   supplierId: number;
+  supplierName: string;
   status: PartStatusCode;
 }
 

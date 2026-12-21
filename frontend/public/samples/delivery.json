@@ -1,0 +1,10 @@
+{
+  "supplierId": 3,
+  "requestedAt": "2026-12-18T10:30:00",
+  "expectedDeliveryDate": "2026-12-25",
+  "priority": 1,
+  "purchasedParts": [
+    { "partId": 1, "quantity": 50 },
+    { "partId": 2, "quantity": 12 }
+  ]
+}

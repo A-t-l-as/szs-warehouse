@@ -25,7 +25,7 @@ const NO_RETRY_PATHS: string[] = [
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/renew',
-  '/api/auth/logout',
+  // '/api/auth/logout',
 ];
 
 let renewPromise: Promise<string | null> | null = null;

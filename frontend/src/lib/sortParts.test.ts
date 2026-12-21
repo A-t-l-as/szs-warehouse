@@ -15,6 +15,7 @@ const p: (over: Partial<Part>) => Part = (over: Partial<Part>): Part => ({
   purchasePrice: 0,
   salePrice: 0,
   supplierId: 1,
+  supplierName: 'B',
   status: 1,
   ...over,
 });

@@ -1,6 +1,5 @@
 import type { Part } from '../types/part.ts';
 import { isBelowMinimum, mapStatus, PART_STATUS_LABEL_PL } from '../types/part.ts';
-import { LowStockBadge } from './LowStockBadge.tsx';
 import type { SortKey, SortDir } from '../lib/sortParts.ts';
 import { type ReactNode } from 'react';
 
@@ -21,6 +20,8 @@ const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
   { key: 'purchasePrice', label: 'Cena zakupu', align: 'right' },
   { key: 'salePrice', label: 'Cena sprzedaży', align: 'right' },
   { key: 'status', label: 'Status' },
+  { key: 'location', label: 'Lokalizacja' },
+  { key: 'supplierName', label: 'Dostawca' },
 ];
 
 export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNode {
@@ -39,30 +40,33 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
               {sortKey === c.key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
             </th>
           ))}
-          <th>Lokalizacja</th>
-          <th>Dostawca</th>
         </tr>
       </thead>
       <tbody>
         {parts.map((p: Part, index: number): ReactNode => {
           return (
-            <tr key={p.partId} className={isBelowMinimum(p) ? 'row-low' : undefined}>
+            <tr
+              key={p.partId}
+              className={
+                p.status === 4 ? 'row-archived' : isBelowMinimum(p) ? 'row-low' : undefined
+              }
+            >
               <td>{index + 1}</td>
               <td>{p.catalogNumber}</td>
-              <td>
-                {p.name} <LowStockBadge part={p} />
-              </td>
+              <td>{p.name}</td>
               <td>{p.category}</td>
               <td>{p.manufacturer}</td>
               <td style={{ textAlign: 'right' }}>
                 {p.currentQuantity} {p.unit}
               </td>
-              <td style={{ textAlign: 'right' }}>{p.minimumLevel}</td>
+              <td style={{ textAlign: 'right' }}>
+                {p.minimumLevel} {p.unit}
+              </td>
               <td style={{ textAlign: 'right' }}>{p.purchasePrice.toFixed(2)}</td>
               <td style={{ textAlign: 'right' }}>{p.salePrice.toFixed(2)}</td>
               <td>{PART_STATUS_LABEL_PL[mapStatus(p.status)]}</td>
               <td>{p.location ?? '---'}</td>
-              <td>{p.supplierId}</td>
+              <td>{p.supplierName}</td>
             </tr>
           );
         })}

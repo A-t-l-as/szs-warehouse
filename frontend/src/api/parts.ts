@@ -17,6 +17,7 @@ const MOCK_PARTS: Part[] = [
     purchasePrice: 18.5,
     salePrice: 37.68,
     supplierId: 1,
+    supplierName: 'ABABABABABA',
     status: 3, // needsRestock
   },
   {
@@ -32,31 +33,15 @@ const MOCK_PARTS: Part[] = [
     purchasePrice: 53.13,
     salePrice: 85.01,
     supplierId: 1,
+    supplierName: 'ABABABABABA',
     status: 1, // available
   },
 ];
-
-const PAGE_SIZE = 200;
-
-async function fetchPage(page: number): Promise<Part[]> {
-  const res: Response = await apiFetch(`/api/parts?limit=${PAGE_SIZE}&page=${page}`);
-  return (await res.json()) as Part[];
-}
 
 export async function fetchParts(): Promise<Part[]> {
   if (USE_MOCK) {
     return MOCK_PARTS;
   }
-  const all: Part[] = [];
-  for (let page: number = 1; ; page++) {
-    const chunk: Part[] = await fetchPage(page);
-    all.push(...chunk);
-    if (chunk.length < PAGE_SIZE) {
-      break;
-    }
-    if (page > 1000) {
-      throw new Error('Page > 1000');
-    }
-  }
-  return all;
+  const res: Response = await apiFetch('/api/parts/with-suppliers');
+  return (await res.json()) as Part[];
 }
