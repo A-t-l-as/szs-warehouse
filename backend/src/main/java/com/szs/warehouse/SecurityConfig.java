@@ -12,7 +12,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
     private final AuthFilter authFilter;
 
-    public static final String[] PUBLIC_ENDPOINTS = { "/auth/register", "/auth/login", "/auth/renew", "/hi",
+    public static final String[] PUBLIC_ENDPOINTS = { "/auth/register", "/auth/login", "/auth/renew", "/hi", "/error",
             "/v3/api-docs/**", "/swagger-ui/**" };
 
     public SecurityConfig(AuthFilter authFilter) {
