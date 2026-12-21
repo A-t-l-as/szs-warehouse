@@ -135,7 +135,7 @@ export function DeliveryPage(): ReactNode {
       setError('Podaj datę zgłoszenia/dostawy');
       return;
     }
-    if (expectedDeliveryDate < requestedAt) {
+    if (expectedDeliveryDate < requestedAt.slice(0, 10)) {
       setError('Data dostawy musi być późniejsza od daty zgłoszenia');
       return;
     }
@@ -338,7 +338,7 @@ export function DeliveryPage(): ReactNode {
           <div className="field">
             <label>Oczekiwana dostawa</label>
             <input
-              type="datetime-local"
+              type="date"
               value={expectedDeliveryDate}
               onChange={(e) => setExpectedDeliveryDate(e.target.value)}
             />
