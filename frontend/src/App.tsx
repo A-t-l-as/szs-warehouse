@@ -5,7 +5,7 @@ import { StockPage } from './pages/StockPage.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { DeliveryPage } from './pages/DeliveryPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
-import { CookieBanner } from './components/CookieBanner.tsx';
+import { ConsentBanner } from './components/ConsentBanner.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -45,7 +45,7 @@ export default function App(): ReactNode {
     if (authView === 'register') {
       return (
         <>
-          <CookieBanner />
+          <ConsentBanner />
           <ThemeToggle className="theme-toggle theme-toggle-fixed" />
           <RegisterPage
             onRegistered={() => setAuthView('login')}
@@ -56,7 +56,7 @@ export default function App(): ReactNode {
     }
     return (
       <>
-        <CookieBanner />
+        <ConsentBanner />
         <ThemeToggle className="theme-toggle theme-toggle-fixed" />
         <LoginPage
           onLoggedIn={() => setLoggedIn(true)}
@@ -67,7 +67,7 @@ export default function App(): ReactNode {
   }
   return (
     <>
-      <CookieBanner />
+      <ConsentBanner />
       <div className="app-shell">
         <header className="topbar">
           <span className="brand">SZS · Magazyn</span>
