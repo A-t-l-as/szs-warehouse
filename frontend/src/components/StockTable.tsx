@@ -8,6 +8,7 @@ interface Props {
   sortKey: SortKey;
   sortDir: SortDir;
   onSort: (sortKey: SortKey) => void;
+  visibleColumns: Set<string>;
 }
 
 const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
@@ -24,13 +25,14 @@ const COLUMNS: { key: SortKey; label: string; align?: 'right' }[] = [
   { key: 'supplierName', label: 'Dostawca' },
 ];
 
-export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNode {
+export function StockTable({ parts, sortKey, sortDir, onSort, visibleColumns }: Props): ReactNode {
+  const visible = COLUMNS.filter((c) => visibleColumns.has(c.key));
   return (
     <table className="stock-table">
       <thead>
         <tr>
           <th>#</th>
-          {COLUMNS.map((c: { key: SortKey; label: string; align?: 'right' }) => (
+          {visible.map((c) => (
             <th
               key={c.key}
               style={{ textAlign: c.align ?? 'left', cursor: 'pointer' }}
@@ -52,21 +54,29 @@ export function StockTable({ parts, sortKey, sortDir, onSort }: Props): ReactNod
               }
             >
               <td>{index + 1}</td>
-              <td>{p.catalogNumber}</td>
-              <td>{p.name}</td>
-              <td>{p.category}</td>
-              <td>{p.manufacturer}</td>
-              <td style={{ textAlign: 'right' }}>
-                {p.currentQuantity} {p.unit}
-              </td>
-              <td style={{ textAlign: 'right' }}>
-                {p.minimumLevel} {p.unit}
-              </td>
-              <td style={{ textAlign: 'right' }}>{p.purchasePrice.toFixed(2)}</td>
-              <td style={{ textAlign: 'right' }}>{p.salePrice.toFixed(2)}</td>
-              <td>{PART_STATUS_LABEL_PL[mapStatus(p.status)]}</td>
-              <td>{p.location ?? '---'}</td>
-              <td>{p.supplierName}</td>
+              {visibleColumns.has('catalogNumber') && <td>{p.catalogNumber}</td>}
+              {visibleColumns.has('name') && <td>{p.name}</td>}
+              {visibleColumns.has('category') && <td>{p.category}</td>}
+              {visibleColumns.has('manufacturer') && <td>{p.manufacturer}</td>}
+              {visibleColumns.has('currentQuantity') && (
+                <td style={{ textAlign: 'right' }}>
+                  {p.currentQuantity} {p.unit}
+                </td>
+              )}
+              {visibleColumns.has('minimumLevel') && (
+                <td style={{ textAlign: 'right' }}>
+                  {p.minimumLevel} {p.unit}
+                </td>
+              )}
+              {visibleColumns.has('purchasePrice') && (
+                <td style={{ textAlign: 'right' }}>{p.purchasePrice.toFixed(2)}</td>
+              )}
+              {visibleColumns.has('salePrice') && (
+                <td style={{ textAlign: 'right' }}>{p.salePrice.toFixed(2)}</td>
+              )}
+              {visibleColumns.has('status') && <td>{PART_STATUS_LABEL_PL[mapStatus(p.status)]}</td>}
+              {visibleColumns.has('location') && <td>{p.location ?? '---'}</td>}
+              {visibleColumns.has('supplierName') && <td>{p.supplierName}</td>}
             </tr>
           );
         })}
