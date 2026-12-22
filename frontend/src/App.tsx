@@ -38,7 +38,7 @@ export default function App(): ReactNode {
     }
     setTab('stock');
     setLoggedIn(false);
-    alert('Poprawne wylogowanie z systemu.');
+    // alert('Poprawne wylogowanie z systemu.');
   };
 
   if (!loggedIn) {
