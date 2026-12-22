@@ -87,13 +87,12 @@ export async function apiFetch(
 
   let res: Response = await doRequest(auth ? getToken() : null);
 
-  if ((res.status === 403 || res.status === 401) && auth && !isNoRetry) {
-    const newToken: string | null = await renewToken();
+  if ((res.status === 403 || res.status === 401 || res.status === 500) && auth && !isNoRetry) {
+    const newToken = await renewToken();
     if (newToken) {
       res = await doRequest(newToken);
     } else {
       clearToken();
-      window.location.reload();
       throw new ApiError(res.status, 'Session expired.');
     }
   }
