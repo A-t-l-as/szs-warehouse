@@ -1,5 +1,5 @@
 import { apiFetch } from './http.ts';
-import { type Part } from '../types/part.ts';
+import type { NewPart, Part } from '../types/part.ts';
 
 const USE_MOCK = '';
 
@@ -44,4 +44,13 @@ export async function fetchParts(): Promise<Part[]> {
   }
   const res: Response = await apiFetch('/api/parts/with-suppliers');
   return (await res.json()) as Part[];
+}
+
+export async function createPart(newPart: NewPart): Promise<Part> {
+  const res = await apiFetch('/api/parts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(newPart),
+  });
+  return (await res.json()) as Part;
 }

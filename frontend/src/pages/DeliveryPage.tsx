@@ -3,6 +3,8 @@ import type { ChangeEvent, ReactNode } from 'react';
 import { fetchParts } from '../api/parts';
 import { submitOrder } from '../api/delivery';
 import { parseDeliveryFile } from '../lib/parseDeliveryFile';
+import { loadLocalParts } from '../lib/localParts';
+import { NewPartForm } from '../components/NewPartForm';
 import type { DeliveryOrder, OrderSubmit } from '../types/delivery';
 import type { Part } from '../types/part';
 
@@ -44,12 +46,13 @@ export function DeliveryPage(): ReactNode {
     { partId: 0, quantity: 1 },
   ]);
   const [mode, setMode] = useState<'file' | 'manual'>('file');
+  const [showNewPart, setShowNewPart] = useState<boolean>(false);
 
   useEffect(() => {
     let cancelled = false;
     fetchParts()
       .then((data) => {
-        if (!cancelled) setParts(data);
+        if (!cancelled) setParts([...data, ...loadLocalParts()]);
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -140,7 +143,7 @@ export function DeliveryPage(): ReactNode {
       return;
     }
 
-    const selectedRows = rows.filter((r) => r.partId > 0 && r.quantity > 0);
+    const selectedRows = rows.filter((r) => r.partId !== 0 && r.quantity > 0);
     if (selectedRows.length === 0) {
       setError('Dodaj co najmniej jedną pozycję');
       return;
@@ -214,8 +217,10 @@ export function DeliveryPage(): ReactNode {
           </button>
         </div>
       </div>
+
       {error && <div className="error">{error}</div>}
       {success && <div className="success">{success}</div>}
+
       {mode === 'file' && (
         <>
           <div className="delivery-hint">
@@ -297,9 +302,10 @@ export function DeliveryPage(): ReactNode {
                 {busy ? 'Wysyłanie. . .' : 'Wyślij dostawę'}
               </button>
             </div>
-          )}{' '}
+          )}
         </>
       )}
+
       {mode === 'manual' && (
         <div className="table-wrap" style={{ padding: 16, marginTop: 16 }}>
           <h2 className="page-title" style={{ fontSize: '1rem' }}>
@@ -313,9 +319,9 @@ export function DeliveryPage(): ReactNode {
               onChange={(e) => {
                 setSupplierId(Number(e.target.value));
                 setRows([{ partId: 0, quantity: 1 }]);
+                setShowNewPart(false);
               }}
             >
-              {' '}
               <option value={0}>- - - wybierz - - -</option>
               {suppliers.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -380,7 +386,7 @@ export function DeliveryPage(): ReactNode {
                           ? '- - - wybierz część - - -'
                           : '- - - najpierw wybierz dostawcę - - -'}
                       </option>
-                      {(partsForSupplier ?? []).map((p) => (
+                      {partsForSupplier.map((p) => (
                         <option key={p.partId} value={p.partId}>
                           {p.catalogNumber} - {p.name}
                         </option>
@@ -411,14 +417,49 @@ export function DeliveryPage(): ReactNode {
             </tbody>
           </table>
 
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
             <button className="btn btn-secondary" type="button" onClick={addRow}>
               Dodaj pozycję
             </button>
             <button className="btn" type="button" onClick={onSubmitManual} disabled={busy}>
               {busy ? 'Wysyłanie. . .' : 'Wyślij dostawę'}
             </button>
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => setShowNewPart((v) => !v)}
+              disabled={!supplierId}
+              title={!supplierId ? 'Najpierw wybierz dostawcę' : undefined}
+              style={{ minWidth: 420, whiteSpace: 'nowrap', textAlign: 'center' }}
+            >
+              {!supplierId
+                ? 'Nowa część (wybierz najpierw dostawcę)'
+                : showNewPart
+                  ? 'Ukryj nową część'
+                  : 'Nowa część'}
+            </button>
           </div>
+
+          {showNewPart && supplierId > 0 && (
+            <NewPartForm
+              supplierId={supplierId}
+              supplierName={
+                suppliers.find((s) => s.id === supplierId)?.name ?? `Dostawca #${supplierId}`
+              }
+              onCreated={(p) => {
+                setParts((prev) => [...(prev ?? []), p]);
+                setShowNewPart(false);
+                // opcjonalnie: od razu ustaw nową część w pierwszym pustym wierszu
+                setRows((r) => {
+                  const idx = r.findIndex((x) => x.partId === 0);
+                  if (idx >= 0)
+                    return r.map((x, i) => (i === idx ? { ...x, partId: p.partId } : x));
+                  return [...r, { partId: p.partId, quantity: 1 }];
+                });
+              }}
+              onCancel={() => setShowNewPart(false)}
+            />
+          )}
         </div>
       )}
     </>

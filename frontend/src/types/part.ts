@@ -32,6 +32,8 @@ export interface Part {
   status: PartStatusCode;
 }
 
+export type NewPart = Omit<Part, 'partId' | 'supplierName'>;
+
 export function mapStatus(code: PartStatusCode): PartStatus {
   return PART_STATUS[code];
 }
