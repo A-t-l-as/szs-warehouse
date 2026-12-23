@@ -6,24 +6,26 @@ import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { DeliveryPage } from './pages/DeliveryPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { ConsentBanner } from './components/ConsentBanner.tsx';
+import { EditPartPage } from './pages/EditPartPage.tsx';
+import { ArchivePartPage } from './pages/ArchivePage.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stock', label: 'Stan magazynu' },
-  { key: 'delivery', label: 'Przyjmij dostawę' },
+  { key: 'delivery', label: 'Dostawa' },
   { key: 'edit', label: 'Modyfikuj wpis' },
   { key: 'archive', label: 'Usuń/Archiwizuj wpis' },
 ];
 
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="placeholder-card">
-      <h2>{title}</h2>
-      <p>Ta sekcja jest w przygotowaniu.</p>
-    </div>
-  );
-}
+// function Placeholder({ title }: { title: string }) {
+//   return (
+//     <div className="placeholder-card">
+//       <h2>{title}</h2>
+//       <p>Ta sekcja jest w przygotowaniu.</p>
+//     </div>
+//   );
+// }
 
 export default function App(): ReactNode {
   const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
@@ -38,7 +40,7 @@ export default function App(): ReactNode {
     }
     setTab('stock');
     setLoggedIn(false);
-    alert('Poprawne wylogowanie z systemu.');
+    // alert('Poprawne wylogowanie z systemu.');
   };
 
   if (!loggedIn) {
@@ -95,8 +97,8 @@ export default function App(): ReactNode {
         <main className="content">
           {tab === 'stock' && <StockPage />}
           {tab === 'delivery' && <DeliveryPage />}
-          {tab === 'edit' && <Placeholder title="Modyfikuj wpis" />}
-          {tab === 'archive' && <Placeholder title="Usuń/Archiwizuj wpis" />}
+          {tab === 'edit' && <EditPartPage />}
+          {tab === 'archive' && <ArchivePartPage />}
         </main>
       </div>
     </>

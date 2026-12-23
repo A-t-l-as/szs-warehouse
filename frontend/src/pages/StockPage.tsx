@@ -6,12 +6,56 @@ import { sortParts } from '../lib/sortParts.ts';
 import type { SortKey, SortDir } from '../lib/sortParts.ts';
 import { StockTable } from '../components/StockTable.tsx';
 
+type ColumnKey =
+  | 'catalogNumber'
+  | 'name'
+  | 'category'
+  | 'manufacturer'
+  | 'currentQuantity'
+  | 'minimumLevel'
+  | 'purchasePrice'
+  | 'salePrice'
+  | 'status'
+  | 'location'
+  | 'supplierName';
+
+const ALL_COLUMNS: { key: ColumnKey; label: string }[] = [
+  { key: 'catalogNumber', label: 'NR katalogowy' },
+  { key: 'name', label: 'Nazwa' },
+  { key: 'category', label: 'Kategoria' },
+  { key: 'manufacturer', label: 'Producent' },
+  { key: 'currentQuantity', label: 'Ilość' },
+  { key: 'minimumLevel', label: 'Min.' },
+  { key: 'purchasePrice', label: 'Cena zakupu' },
+  { key: 'salePrice', label: 'Cena sprzedaży' },
+  { key: 'status', label: 'Status' },
+  { key: 'location', label: 'Lokalizacja' },
+  { key: 'supplierName', label: 'Dostawca' },
+];
+
+const VISIBLE_COLUMNS_KEY = 'szs.visibleColumns';
+
+function loadVisibleColumns(): Set<ColumnKey> {
+  try {
+    const raw = localStorage.getItem(VISIBLE_COLUMNS_KEY);
+    if (!raw) return new Set(ALL_COLUMNS.map((c) => c.key));
+    const arr = JSON.parse(raw) as string[];
+    if (!Array.isArray(arr)) return new Set(ALL_COLUMNS.map((c) => c.key));
+    // tylko znane klucze (na wypadek zmiany ALL_COLUMNS)
+    const valid = arr.filter((k): k is ColumnKey => ALL_COLUMNS.some((c) => c.key === k));
+    return new Set(valid);
+  } catch {
+    return new Set(ALL_COLUMNS.map((c) => c.key));
+  }
+}
+
 export function StockPage(): ReactNode {
   const [parts, setParts] = useState<Part[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState<string>('');
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const [visibleColumns, setVisibleColumns] = useState<Set<ColumnKey>>(loadVisibleColumns);
 
   useEffect((): (() => void) => {
     let cancelled: boolean = false;
@@ -30,6 +74,9 @@ export function StockPage(): ReactNode {
       cancelled = true;
     };
   }, []);
+  useEffect((): void => {
+    localStorage.setItem(VISIBLE_COLUMNS_KEY, JSON.stringify(Array.from(visibleColumns)));
+  }, [visibleColumns]);
 
   const visible: Part[] = useMemo((): Part[] => {
     if (!parts) {
@@ -66,7 +113,45 @@ export function StockPage(): ReactNode {
         />
       </div>
       <div className="table-wrap">
-        <StockTable parts={visible} sortKey={sortKey} sortDir={sortDir} onSort={onSort} />
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 65,
+            marginBottom: 9,
+            marginLeft: 12,
+            marginTop: 6,
+          }}
+        >
+          {ALL_COLUMNS.map((c) => (
+            <label
+              key={c.key}
+              style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.85rem' }}
+            >
+              <input
+                type="checkbox"
+                checked={visibleColumns.has(c.key)}
+                onChange={(e) => {
+                  setVisibleColumns((prev) => {
+                    const next = new Set(prev);
+                    if (e.target.checked) next.add(c.key);
+                    else next.delete(c.key);
+                    return next;
+                  });
+                }}
+                style={{ width: 18, height: 18, accentColor: 'var(--primary)', cursor: 'pointer' }}
+              />
+              {c.label}
+            </label>
+          ))}
+        </div>
+        <StockTable
+          parts={visible}
+          sortKey={sortKey}
+          sortDir={sortDir}
+          onSort={onSort}
+          visibleColumns={visibleColumns}
+        />{' '}
       </div>
     </>
   );

@@ -18,3 +18,19 @@ export interface OrderSubmit {
   priority: number;
   purchasedParts: { partId: number; currentQuantity: number }[];
 }
+
+export interface OrderSubmitWithNewParts extends OrderSubmit {
+  unregisteredParts: {
+    catalogNumber: string;
+    name: string;
+    category: string;
+    manufacturer: string;
+    location: string | null;
+    currentQuantity: number;
+    unit: string;
+    minimumLevel: number;
+    purchasePrice: number;
+    salePrice: number;
+    supplierId: number;
+  }[];
+}

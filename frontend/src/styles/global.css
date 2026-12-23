@@ -1,7 +1,7 @@
 :root {
   --bg: #f5f7fb;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
+  --surface-2: #eef1f7;
   --border: #dfe4ee;
   --text: #1c2333;
   --muted: #667085;
@@ -14,6 +14,7 @@
   --radius: 12px;
   --input-bg: #ffffff;
   --archived-bg: #d4d4d4;
+  --btn-secondary-bg: #eef1f7;
 }
 
 [data-theme='dark'] {
@@ -31,6 +32,7 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   --input-bg: #111827;
   --archived-bg: #243444;
+  --btn-secondary-bg: #1e2637;
 }
 
 * {
@@ -172,12 +174,12 @@ body {
   cursor: default;
 }
 .btn-secondary {
-  background: var(--surface);
+  background: var(--btn-secondary-bg);
   color: var(--text);
-  border-color: var(--border);
+  border-color: var(--muted);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: var(--border);
 }
 
 .login-actions {
@@ -309,18 +311,28 @@ body {
   width: 100%;
 }
 
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  width: 100%;
+  overflow-x: auto;
+}
 .stock-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.88rem;
-  min-width: 1100px; /* horizontal scroll */
+  font-size: 1rem;
+  table-layout: auto;
 }
 .stock-table th,
 .stock-table td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  white-space: nowrap;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-word;
 }
 .stock-table th {
   background: var(--surface-2);
@@ -329,14 +341,34 @@ body {
   top: 0;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
 }
 .stock-table tbody tr:hover {
   background: var(--surface-2);
 }
-.row-low {
-  background: var(--low-bg);
+.stock-table td {
+  vertical-align: middle;
 }
 
+.stock-table select,
+.stock-table input[type='number'] {
+  padding: 8px 15px;
+  font-size: 0.95rem;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+}
+.stock-table input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.stock-table input[type='number']::-webkit-outer-spin-button,
+.stock-table input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 .row-low {
   background: var(--low-bg);
 }
@@ -403,6 +435,11 @@ body {
   margin: 6px 0 24px 0;
 }
 
+.form-hint {
+  margin: 8px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 /* --- Placeholder --- */
 .placeholder-card {
   background: var(--surface);
