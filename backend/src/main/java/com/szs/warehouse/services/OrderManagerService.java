@@ -32,11 +32,14 @@ public class OrderManagerService {
             return false;
         }
         for (Parts part : parts) {
-            if (this.partRepository.findById(part.getPartId()).isEmpty()) {
+            var partOpt = this.partRepository.findById(part.getPartId());
+            if (partOpt.isEmpty()) {
                 throw new PartException(part.getPartId());
             }
-        }
-        for (Parts part : parts) {
+            if (partOpt.get().getStatus() == 4) {   // archived
+                return false;
+            }
+
             PurchaseOrderItems poi = new PurchaseOrderItems();
             poi.setOrderId(orderId);
             poi.setPartId(part.getPartId());
