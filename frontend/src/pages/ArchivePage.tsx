@@ -19,7 +19,17 @@ export function ArchivePartPage(): ReactNode {
   };
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void fetchParts()
+      .then((data) => {
+        if (!cancelled) setParts(data);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const selected = (parts ?? []).find((p) => p.partId === selectedId) ?? null;
