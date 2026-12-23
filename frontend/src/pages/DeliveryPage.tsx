@@ -180,6 +180,7 @@ export function DeliveryPage(): ReactNode {
             category: p.category,
             manufacturer: p.manufacturer,
             location: p.location,
+            currentQuantity: p.currentQuantity,
             unit: p.unit,
             minimumLevel: p.minimumLevel,
             purchasePrice: p.purchasePrice,
@@ -475,7 +476,7 @@ export function DeliveryPage(): ReactNode {
               <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
                 {unregisteredParts.map((p, i) => (
                   <li key={`${p.catalogNumber}-${i}`} style={{ marginBottom: 4 }}>
-                    {p.catalogNumber} - {p.name}{' '}
+                    {p.catalogNumber} - {p.name}: {p.currentQuantity} {p.unit}{' '}
                     <button
                       className="btn btn-secondary"
                       type="button"

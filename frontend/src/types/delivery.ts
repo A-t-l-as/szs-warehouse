@@ -26,6 +26,7 @@ export interface OrderSubmitWithNewParts extends OrderSubmit {
     category: string;
     manufacturer: string;
     location: string | null;
+    currentQuantity: number;
     unit: string;
     minimumLevel: number;
     purchasePrice: number;

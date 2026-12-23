@@ -21,6 +21,7 @@ export function NewPartForm({
   const [purchasePrice, setPurchasePrice] = useState(0);
   const [salePrice, setSalePrice] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [currentQuantity, setCurrentQuantity] = useState(1);
 
   const onSubmit = (e: SubmitEvent): void => {
     e.preventDefault();
@@ -40,6 +41,7 @@ export function NewPartForm({
       category: category.trim(),
       manufacturer: manufacturer.trim(),
       location: location.trim() || null,
+      currentQuantity,
       unit: unit.trim(),
       minimumLevel,
       purchasePrice,
@@ -78,6 +80,15 @@ export function NewPartForm({
       <div className="field">
         <label>Lokalizacja</label>
         <input value={location} onChange={(e) => setLocation(e.target.value)} />
+      </div>
+      <div className="field">
+        <label>Ilość</label>
+        <input
+          type="number"
+          min={1}
+          value={currentQuantity}
+          onChange={(e) => setCurrentQuantity(Number(e.target.value))}
+        />
       </div>
       <div className="field">
         <label>Jednostka *</label>
