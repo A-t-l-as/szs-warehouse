@@ -212,7 +212,7 @@ export function DeliveryPage(): ReactNode {
         }}
       >
         <h1 className="page-title" style={{ margin: 0 }}>
-          Przyjmij dostawę
+          Zamów dostawę
         </h1>
         <div style={{ display: 'flex', gap: 8 }}>
           <button

@@ -13,7 +13,7 @@ type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'stock', label: 'Stan magazynu' },
-  { key: 'delivery', label: 'Przyjmij dostawę' },
+  { key: 'delivery', label: 'Dostawa' },
   { key: 'edit', label: 'Modyfikuj wpis' },
   { key: 'archive', label: 'Usuń/Archiwizuj wpis' },
 ];
