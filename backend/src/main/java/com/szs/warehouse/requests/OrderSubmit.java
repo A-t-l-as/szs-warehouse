@@ -12,4 +12,12 @@ public class OrderSubmit {
     public LocalDate        expectedDeliveryDate;
     public Integer          priority;
     public List<Parts>      purchasedParts;
+
+    public OrderSubmit(OrderSubmitWithNewParts oswnp) {
+        this.supplierId             = oswnp.supplierId;
+        this.requestedAt            = oswnp.requestedAt;
+        this.expectedDeliveryDate   = oswnp.expectedDeliveryDate;
+        this.priority               = oswnp.priority;
+        this.purchasedParts         = oswnp.purchasedParts;
+    }
 }

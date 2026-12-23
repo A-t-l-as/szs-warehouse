@@ -3,6 +3,8 @@ package com.szs.warehouse.repositories;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -19,6 +21,7 @@ import com.szs.warehouse.responses.PartsWithSupplier;
 @Repository
 public class PartRepository {
 
+    private static final Logger log = LoggerFactory.getLogger(PartRepository.class);
 	private final DSLContext ctx;
 
 	public PartRepository(DSLContext ctx) {
@@ -69,6 +72,7 @@ public class PartRepository {
 	public List<Parts> searchByString(String fieldName, String str) {
 
 		final Field<String> fs = PARTS.field(fieldName, String.class);
+        log.trace(fs.toString());
 
 		return this.ctx.selectFrom(PARTS)
 				.where(fs.startsWithIgnoreCase(str))
@@ -178,4 +182,10 @@ public class PartRepository {
 				.execute() > 0;
 	}
 
+	public boolean archive(Integer id) {
+		return this.ctx.update(PARTS)
+                .set(PARTS.STATUS, 4)
+				.where(PARTS.PART_ID.eq(id))
+				.execute() > 0;
+	}
 }
