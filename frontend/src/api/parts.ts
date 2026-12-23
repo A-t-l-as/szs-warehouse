@@ -54,3 +54,12 @@ export async function createPart(newPart: NewPart): Promise<Part> {
   });
   return (await res.json()) as Part;
 }
+
+export async function updatePart(partId: number, part: NewPart): Promise<Part> {
+  const res = await apiFetch(`/api/parts/${partId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(part),
+  });
+  return (await res.json()) as Part;
+}

@@ -6,6 +6,7 @@ import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { DeliveryPage } from './pages/DeliveryPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { ConsentBanner } from './components/ConsentBanner.tsx';
+import { EditPartPage } from './pages/EditPartPage.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -95,7 +96,7 @@ export default function App(): ReactNode {
         <main className="content">
           {tab === 'stock' && <StockPage />}
           {tab === 'delivery' && <DeliveryPage />}
-          {tab === 'edit' && <Placeholder title="Modyfikuj wpis" />}
+          {tab === 'edit' && <EditPartPage />}
           {tab === 'archive' && <Placeholder title="Usuń/Archiwizuj wpis" />}
         </main>
       </div>

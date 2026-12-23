@@ -24,3 +24,11 @@ export function saveLocalPart(newPart: NewPart, supplierName: string): Part {
 export function clearLocalParts(): void {
   localStorage.removeItem(KEY);
 }
+
+export function updateLocalPart(partId: number, newPart: NewPart, supplierName: string): Part {
+  const existing = loadLocalParts();
+  const updated: Part = { ...newPart, partId, supplierName };
+  const next = existing.map((p) => (p.partId === partId ? updated : p));
+  localStorage.setItem(KEY, JSON.stringify(next));
+  return updated;
+}
