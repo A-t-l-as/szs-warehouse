@@ -7,6 +7,7 @@ import { DeliveryPage } from './pages/DeliveryPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { ConsentBanner } from './components/ConsentBanner.tsx';
 import { EditPartPage } from './pages/EditPartPage.tsx';
+import { ArchivePartPage } from './pages/ArchivePage.tsx';
 
 type Tab = 'stock' | 'delivery' | 'edit' | 'archive';
 
@@ -17,14 +18,14 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'archive', label: 'Usuń/Archiwizuj wpis' },
 ];
 
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="placeholder-card">
-      <h2>{title}</h2>
-      <p>Ta sekcja jest w przygotowaniu.</p>
-    </div>
-  );
-}
+// function Placeholder({ title }: { title: string }) {
+//   return (
+//     <div className="placeholder-card">
+//       <h2>{title}</h2>
+//       <p>Ta sekcja jest w przygotowaniu.</p>
+//     </div>
+//   );
+// }
 
 export default function App(): ReactNode {
   const [loggedIn, setLoggedIn] = useState<boolean>(isLoggedIn());
@@ -97,7 +98,7 @@ export default function App(): ReactNode {
           {tab === 'stock' && <StockPage />}
           {tab === 'delivery' && <DeliveryPage />}
           {tab === 'edit' && <EditPartPage />}
-          {tab === 'archive' && <Placeholder title="Usuń/Archiwizuj wpis" />}
+          {tab === 'archive' && <ArchivePartPage />}
         </main>
       </div>
     </>

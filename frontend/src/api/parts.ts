@@ -23,3 +23,8 @@ export async function updatePart(part: Part): Promise<Part> {
   });
   return (await res.json()) as Part;
 }
+
+export async function archivePart(partId: number): Promise<number> {
+  const res = await apiFetch(`/api/parts/${partId}`, { method: 'DELETE' });
+  return (await res.json()) as number;
+}
