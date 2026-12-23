@@ -1,5 +1,6 @@
 package com.szs.warehouse.services;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.jooq.Record;
@@ -86,6 +87,17 @@ public class PartService {
 		return this.partRepository
 				.searchByInteger(field, val);
 	}
+
+    public Integer registerNewPart(Parts part) {
+        Parts newPart = new Parts(part);
+        newPart.setStatus(3);
+        newPart.setCurrentQuantity(BigDecimal.ZERO);
+        var result = this.partRepository.insert(newPart);
+        if (result == null) {
+            throw new PartException("Couldn't register");
+        }
+        return result;
+    }
 
     public boolean updatePart(Parts part) {
         return this.partRepository.update(part.getPartId(), part);
