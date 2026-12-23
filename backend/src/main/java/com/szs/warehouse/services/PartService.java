@@ -87,4 +87,11 @@ public class PartService {
 				.searchByInteger(field, val);
 	}
 
+    public boolean updatePart(Parts part) {
+        return this.partRepository.update(part.getPartId(), part);
+    }
+ 
+    public boolean archivePart(Integer id) {
+        return this.partRepository.archive(id);
+    }   
 }

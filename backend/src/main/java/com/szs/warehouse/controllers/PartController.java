@@ -2,11 +2,15 @@ package com.szs.warehouse.controllers;
 
 import java.util.List;
 
-import org.jooq.Record;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.szs.db.tables.pojos.Parts;
@@ -71,4 +75,19 @@ public class PartController {
 		return this.partService.searchByInteger(fixedFieldName, val);
 	}
 
+    @PutMapping("/")
+    public Parts updatePart(@RequestBody Parts part) {
+        if (this.partService.updatePart(part)) {
+            return part;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't update part");
+    }
+
+    @DeleteMapping ("/")
+    public Integer deletePart(@RequestBody Integer id) {
+        if (this.partService.archivePart(id)) {
+            return id;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't update part");
+    }
 }

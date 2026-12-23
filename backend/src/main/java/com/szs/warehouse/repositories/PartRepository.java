@@ -178,4 +178,10 @@ public class PartRepository {
 				.execute() > 0;
 	}
 
+	public boolean archive(Integer id) {
+		return this.ctx.update(PARTS)
+                .set(PARTS.STATUS, 4)
+				.where(PARTS.PART_ID.eq(id))
+				.execute() > 0;
+	}
 }
