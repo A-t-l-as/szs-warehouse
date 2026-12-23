@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { fetchParts, updatePart } from '../api/parts';
-import { ApiError } from '../api/http';
-import { loadLocalParts, updateLocalPart } from '../lib/localParts';
 import { PART_STATUS_LABEL_PL } from '../types/part';
-import type { NewPart, Part, PartStatusCode } from '../types/part';
+import type { Part, PartStatusCode } from '../types/part';
 
 export function EditPartPage(): ReactNode {
   const [parts, setParts] = useState<Part[] | null>(null);
@@ -36,7 +34,7 @@ export function EditPartPage(): ReactNode {
     let cancelled: boolean = false;
     fetchParts()
       .then((data: Part[]): void => {
-        if (!cancelled) setParts([...data, ...loadLocalParts()]);
+        if (!cancelled) setParts(data);
       })
       .catch((e: unknown): void => {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -80,7 +78,6 @@ export function EditPartPage(): ReactNode {
     e.preventDefault();
     setError(null);
     setSuccess(null);
-
     if (!selectedId) {
       setError('Wybierz część');
       return;
@@ -95,8 +92,10 @@ export function EditPartPage(): ReactNode {
       setError('Uzupełnij wymagane pola');
       return;
     }
-
-    const updated: NewPart = {
+    const supplierName =
+      suppliers.find((s) => s.id === supplierId)?.name ?? `Dostawca #${supplierId}`;
+    const updated: Part = {
+      partId: selectedId,
       catalogNumber: catalogNumber.trim(),
       name: name.trim(),
       category: category.trim(),
@@ -108,34 +107,16 @@ export function EditPartPage(): ReactNode {
       purchasePrice,
       salePrice,
       supplierId,
+      supplierName,
       status,
     };
-
     setBusy(true);
     try {
-      if (selectedId < 0) {
-        const supplierName =
-          suppliers.find((s) => s.id === supplierId)?.name ?? `Dostawca #${supplierId}`;
-        const saved = updateLocalPart(selectedId, updated, supplierName);
-        setParts((prev) => (prev ?? []).map((p) => (p.partId === selectedId ? saved : p)));
-        setSuccess('Zapisano zmiany.');
-        setSelectedId(0);
-        return;
-      }
-      const saved = await updatePart(selectedId, updated);
+      const saved = await updatePart(updated);
       setParts((prev) => (prev ?? []).map((p) => (p.partId === selectedId ? saved : p)));
       setSuccess('Zapisano zmiany.');
       setSelectedId(0);
     } catch (err) {
-      if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
-        const supplierName: string =
-          suppliers.find((s) => s.id === supplierId)?.name ?? `Dostawca #${supplierId}`;
-        const saved = updateLocalPart(selectedId, updated, supplierName);
-        setParts((prev) => (prev ?? []).map((p) => (p.partId === selectedId ? saved : p)));
-        setSuccess('Zapisano zmiany.');
-        setSelectedId(0);
-        return;
-      }
       setError(err instanceof Error ? err.message : 'Nie udało się zapisać');
     } finally {
       setBusy(false);
