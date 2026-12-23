@@ -83,11 +83,11 @@ public class PartController {
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't update part");
     }
 
-    @DeleteMapping ("/")
-    public Integer deletePart(@RequestBody Integer id) {
+    @DeleteMapping ("/{id}")
+    public Integer deletePart(@PathVariable Integer id) {
         if (this.partService.archivePart(id)) {
             return id;
         }
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't update part");
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Couldn't delete part");
     }
 }
