@@ -33,15 +33,29 @@ const ALL_COLUMNS: { key: ColumnKey; label: string }[] = [
   { key: 'supplierName', label: 'Dostawca' },
 ];
 
+const VISIBLE_COLUMNS_KEY = 'szs.visibleColumns';
+
+function loadVisibleColumns(): Set<ColumnKey> {
+  try {
+    const raw = localStorage.getItem(VISIBLE_COLUMNS_KEY);
+    if (!raw) return new Set(ALL_COLUMNS.map((c) => c.key));
+    const arr = JSON.parse(raw) as string[];
+    if (!Array.isArray(arr)) return new Set(ALL_COLUMNS.map((c) => c.key));
+    // tylko znane klucze (na wypadek zmiany ALL_COLUMNS)
+    const valid = arr.filter((k): k is ColumnKey => ALL_COLUMNS.some((c) => c.key === k));
+    return new Set(valid);
+  } catch {
+    return new Set(ALL_COLUMNS.map((c) => c.key));
+  }
+}
+
 export function StockPage(): ReactNode {
   const [parts, setParts] = useState<Part[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState<string>('');
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [visibleColumns, setVisibleColumns] = useState<Set<ColumnKey>>(
-    () => new Set(ALL_COLUMNS.map((c) => c.key)),
-  );
+  const [visibleColumns, setVisibleColumns] = useState<Set<ColumnKey>>(loadVisibleColumns);
 
   useEffect((): (() => void) => {
     let cancelled: boolean = false;
@@ -60,6 +74,9 @@ export function StockPage(): ReactNode {
       cancelled = true;
     };
   }, []);
+  useEffect((): void => {
+    localStorage.setItem(VISIBLE_COLUMNS_KEY, JSON.stringify(Array.from(visibleColumns)));
+  }, [visibleColumns]);
 
   const visible: Part[] = useMemo((): Part[] => {
     if (!parts) {
