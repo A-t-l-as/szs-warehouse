@@ -1,19 +1,14 @@
 import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
-import type { NewPart, Part } from '../types/part';
-import { saveLocalPart } from '../lib/localParts';
-import { createPart } from '../api/parts';
-import { ApiError } from '../api/http.ts';
+import type { NewPart } from '../types/part';
 
 export function NewPartForm({
   supplierId,
-  supplierName,
   onCreated,
   onCancel,
 }: {
   supplierId: number;
-  supplierName: string;
-  onCreated: (p: Part) => void;
+  onCreated: (p: NewPart) => void;
   onCancel: () => void;
 }): ReactNode {
   const [catalogNumber, setCatalogNumber] = useState('');
@@ -21,14 +16,13 @@ export function NewPartForm({
   const [category, setCategory] = useState('');
   const [manufacturer, setManufacturer] = useState('');
   const [location, setLocation] = useState('');
-  const [currentQuantity, setCurrentQuantity] = useState(0);
   const [unit, setUnit] = useState('szt.');
   const [minimumLevel, setMinimumLevel] = useState(0);
   const [purchasePrice, setPurchasePrice] = useState(0);
   const [salePrice, setSalePrice] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const onSubmit = async (e: SubmitEvent): Promise<void> => {
+  const onSubmit = (e: SubmitEvent): void => {
     e.preventDefault();
     if (
       !catalogNumber.trim() ||
@@ -40,31 +34,18 @@ export function NewPartForm({
       setError('Uzupełnij wymagane pola');
       return;
     }
-    const newPart: NewPart = {
+    onCreated({
       catalogNumber: catalogNumber.trim(),
       name: name.trim(),
       category: category.trim(),
       manufacturer: manufacturer.trim(),
       location: location.trim() || null,
-      currentQuantity,
       unit: unit.trim(),
       minimumLevel,
       purchasePrice,
       salePrice,
       supplierId,
-      status: 1,
-    };
-    try {
-      const saved = await createPart(newPart);
-      onCreated(saved);
-    } catch (err) {
-      if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
-        const saved = saveLocalPart(newPart, supplierName);
-        onCreated(saved);
-        return;
-      }
-      setError(err instanceof Error ? err.message : 'Nie udało się dodać części');
-    }
+    });
   };
 
   return (
@@ -97,15 +78,6 @@ export function NewPartForm({
       <div className="field">
         <label>Lokalizacja</label>
         <input value={location} onChange={(e) => setLocation(e.target.value)} />
-      </div>
-      <div className="field">
-        <label>Ilość</label>
-        <input
-          type="number"
-          min={0}
-          value={currentQuantity}
-          onChange={(e) => setCurrentQuantity(Number(e.target.value))}
-        />
       </div>
       <div className="field">
         <label>Jednostka *</label>

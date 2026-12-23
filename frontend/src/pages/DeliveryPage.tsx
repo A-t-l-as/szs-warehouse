@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import { fetchParts } from '../api/parts';
-import { submitOrder } from '../api/delivery';
+import { submitOrder, submitOrderWithNewParts } from '../api/delivery';
 import { parseDeliveryFile } from '../lib/parseDeliveryFile';
-import { loadLocalParts } from '../lib/localParts';
 import { NewPartForm } from '../components/NewPartForm';
 import type { DeliveryOrder, OrderSubmit } from '../types/delivery';
-import type { Part } from '../types/part';
+import type { NewPart, Part } from '../types/part';
 
 const PRIORITY_LABEL: Record<1 | 2 | 3, string> = {
   1: 'Niski',
@@ -43,16 +42,17 @@ export function DeliveryPage(): ReactNode {
   const [expectedDeliveryDate, setExpectedDeliveryDate] = useState<string>('');
   const [priority, setPriority] = useState<1 | 2 | 3>(1);
   const [rows, setRows] = useState<{ partId: number; quantity: number }[]>([
-    { partId: 0, quantity: 1 },
+    { partId: 0, quantity: NaN },
   ]);
   const [mode, setMode] = useState<'file' | 'manual'>('file');
   const [showNewPart, setShowNewPart] = useState<boolean>(false);
+  const [unregisteredParts, setUnregisteredParts] = useState<NewPart[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     fetchParts()
       .then((data) => {
-        if (!cancelled) setParts([...data, ...loadLocalParts()]);
+        if (!cancelled) setParts(data);
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -120,7 +120,7 @@ export function DeliveryPage(): ReactNode {
     }
   };
 
-  const addRow = (): void => setRows((r) => [...r, { partId: 0, quantity: 1 }]);
+  const addRow = (): void => setRows((r) => [...r, { partId: 0, quantity: NaN }]);
   const removeRow = (i: number): void => setRows((r) => r.filter((_, idx) => idx !== i));
   const setRow = (i: number, patch: Partial<{ partId: number; quantity: number }>): void =>
     setRows((r) => r.map((row, idx) => (idx === i ? { ...row, ...patch } : row)));
@@ -144,7 +144,7 @@ export function DeliveryPage(): ReactNode {
     }
 
     const selectedRows = rows.filter((r) => r.partId !== 0 && r.quantity > 0);
-    if (selectedRows.length === 0) {
+    if (selectedRows.length === 0 && unregisteredParts.length === 0) {
       setError('Dodaj co najmniej jedną pozycję');
       return;
     }
@@ -160,18 +160,39 @@ export function DeliveryPage(): ReactNode {
 
     setBusy(true);
     try {
-      await submitOrder({
+      const purchasedParts = selectedRows.map((r) => ({
+        partId: r.partId,
+        currentQuantity: r.quantity,
+      }));
+      const body = {
         supplierId,
         requestedAt: requestedAt.length === 16 ? `${requestedAt}:00` : requestedAt,
         expectedDeliveryDate,
         priority,
-        purchasedParts: selectedRows.map((r) => ({
-          partId: r.partId,
-          currentQuantity: r.quantity,
-        })),
-      });
+        purchasedParts,
+      };
+      if (unregisteredParts.length > 0) {
+        await submitOrderWithNewParts({
+          ...body,
+          unregisteredParts: unregisteredParts.map((p) => ({
+            catalogNumber: p.catalogNumber,
+            name: p.name,
+            category: p.category,
+            manufacturer: p.manufacturer,
+            location: p.location,
+            unit: p.unit,
+            minimumLevel: p.minimumLevel,
+            purchasePrice: p.purchasePrice,
+            salePrice: p.salePrice,
+            supplierId: p.supplierId,
+          })),
+        });
+      } else {
+        await submitOrder(body);
+      }
       setSuccess('Dostawa wysłana (zamówienie utworzone).');
-      setRows([{ partId: 0, quantity: 1 }]);
+      setRows([{ partId: 0, quantity: NaN }]);
+      setUnregisteredParts([]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Nie udało się wysłać');
     } finally {
@@ -318,7 +339,7 @@ export function DeliveryPage(): ReactNode {
               value={supplierId}
               onChange={(e) => {
                 setSupplierId(Number(e.target.value));
-                setRows([{ partId: 0, quantity: 1 }]);
+                setRows([{ partId: 0, quantity: NaN }]);
                 setShowNewPart(false);
               }}
             >
@@ -374,10 +395,9 @@ export function DeliveryPage(): ReactNode {
             <tbody>
               {rows.map((row, i) => (
                 <tr key={i}>
-                  <td style={{ fontSize: 17 }}>{i + 1}</td>
+                  <td>{i + 1}</td>
                   <td>
                     <select
-                      style={{ fontSize: 17 }}
                       value={row.partId}
                       onChange={(e) => setRow(i, { partId: Number(e.target.value) })}
                     >
@@ -396,10 +416,9 @@ export function DeliveryPage(): ReactNode {
                   <td>
                     <input
                       type="number"
-                      min={1}
                       value={row.quantity}
                       onChange={(e) => setRow(i, { quantity: Number(e.target.value) })}
-                      style={{ width: 60, textAlign: 'right', fontSize: 17 }}
+                      style={{ width: 100, textAlign: 'center' }}
                     />
                   </td>
                   <td>
@@ -443,22 +462,33 @@ export function DeliveryPage(): ReactNode {
           {showNewPart && supplierId > 0 && (
             <NewPartForm
               supplierId={supplierId}
-              supplierName={
-                suppliers.find((s) => s.id === supplierId)?.name ?? `Dostawca #${supplierId}`
-              }
               onCreated={(p) => {
-                setParts((prev) => [...(prev ?? []), p]);
+                setUnregisteredParts((prev) => [...(prev ?? []), p]);
                 setShowNewPart(false);
-                // opcjonalnie: od razu ustaw nową część w pierwszym pustym wierszu
-                setRows((r) => {
-                  const idx = r.findIndex((x) => x.partId === 0);
-                  if (idx >= 0)
-                    return r.map((x, i) => (i === idx ? { ...x, partId: p.partId } : x));
-                  return [...r, { partId: p.partId, quantity: 1 }];
-                });
               }}
               onCancel={() => setShowNewPart(false)}
             />
+          )}
+          {unregisteredParts.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <strong>Nowe części (zostaną zarejestrowane przy wysłaniu):</strong>
+              <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                {unregisteredParts.map((p, i) => (
+                  <li key={`${p.catalogNumber}-${i}`} style={{ marginBottom: 4 }}>
+                    {p.catalogNumber} - {p.name}{' '}
+                    <button
+                      className="btn btn-secondary"
+                      type="button"
+                      onClick={() =>
+                        setUnregisteredParts((prev) => prev.filter((_, idx) => idx !== i))
+                      }
+                    >
+                      Usuń
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}
