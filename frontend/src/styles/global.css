@@ -346,6 +346,29 @@ body {
 .stock-table tbody tr:hover {
   background: var(--surface-2);
 }
+.stock-table td {
+  vertical-align: middle;
+}
+
+.stock-table select,
+.stock-table input[type='number'] {
+  padding: 8px 15px;
+  font-size: 0.95rem;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+}
+.stock-table input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.stock-table input[type='number']::-webkit-outer-spin-button,
+.stock-table input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 .row-low {
   background: var(--low-bg);
 }
