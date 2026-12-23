@@ -61,7 +61,7 @@ public class AuthFilter extends OncePerRequestFilter {
         }
 
 
-        Integer userId              = this.tokenService.getClaims(token).get("inner", Integer.class);
+        Integer userId              = this.tokenService.forceGetClaims(token).get("inner", Integer.class);
         boolean isJwtExpired        = this.tokenService.isTokenExpired(token);
         var     validationResultOpt = this.tokenService.validateSession(token, userId, ipAddr);
         boolean             doesSessionExists;
